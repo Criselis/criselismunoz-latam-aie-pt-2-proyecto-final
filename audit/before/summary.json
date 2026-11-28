@@ -1,0 +1,149 @@
+{
+  "website-home-desktop": {
+    "url": "http://localhost:3000/",
+    "form": "desktop",
+    "finalUrl": "http://localhost:3000/",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "performance": 100,
+    "accessibility": 95,
+    "bestPractices": 96,
+    "seo": 100,
+    "fcpMs": 227,
+    "lcpMs": 563,
+    "tbtMs": 0,
+    "cls": 0,
+    "speedIndexMs": 329,
+    "ttfbMs": 9,
+    "lcpElement": "<a class=\"inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold …\" aria-label=\"Únete a nuestro banco de talento\" href=\"/application\">"
+  },
+  "website-home-mobile": {
+    "url": "http://localhost:3000/",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3000/",
+    "performanceRuns": [
+      95,
+      97,
+      97
+    ],
+    "performance": 97,
+    "accessibility": 95,
+    "bestPractices": 96,
+    "seo": 100,
+    "fcpMs": 773,
+    "lcpMs": 2443,
+    "tbtMs": 129,
+    "cls": 0,
+    "speedIndexMs": 938,
+    "ttfbMs": 4,
+    "lcpElement": "<a class=\"inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold …\" aria-label=\"Únete a nuestro banco de talento\" href=\"/application\">"
+  },
+  "website-application-desktop": {
+    "url": "http://localhost:3000/application",
+    "form": "desktop",
+    "finalUrl": "http://localhost:3000/application",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 96,
+    "seo": 100,
+    "fcpMs": 217,
+    "lcpMs": 550,
+    "tbtMs": 0,
+    "cls": 0,
+    "speedIndexMs": 247,
+    "ttfbMs": 8,
+    "lcpElement": "<p class=\"text-amber-800 text-sm sm:text-base\">"
+  },
+  "website-application-mobile": {
+    "url": "http://localhost:3000/application",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3000/application",
+    "performanceRuns": [
+      96,
+      96,
+      96
+    ],
+    "performance": 96,
+    "accessibility": 100,
+    "bestPractices": 96,
+    "seo": 100,
+    "fcpMs": 799,
+    "lcpMs": 2472,
+    "tbtMs": 126,
+    "cls": 0,
+    "speedIndexMs": 825,
+    "ttfbMs": 3,
+    "lcpElement": "<p class=\"text-amber-800 text-sm sm:text-base\">"
+  },
+  "backoffice-tracker-desktop": {
+    "url": "http://localhost:3001/tracker",
+    "form": "desktop",
+    "finalUrl": "http://localhost:3001/tracker",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 223,
+    "lcpMs": 608,
+    "tbtMs": 4,
+    "cls": 0,
+    "speedIndexMs": 377,
+    "ttfbMs": 5,
+    "lcpElement": "<h1 class=\"text-2xl sm:text-3xl font-bold text-gray-900\">"
+  },
+  "backoffice-tracker-mobile": {
+    "url": "http://localhost:3001/tracker",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3001/tracker",
+    "performanceRuns": [
+      86,
+      95,
+      95
+    ],
+    "performance": 95,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 767,
+    "lcpMs": 2735,
+    "tbtMs": 112,
+    "cls": 0,
+    "speedIndexMs": 798,
+    "ttfbMs": 4,
+    "lcpElement": "<p class=\"mt-1 text-sm text-gray-500\">"
+  },
+  "backoffice-products-desktop": {
+    "url": "http://localhost:3001/backoffice/inventory/products",
+    "form": "desktop",
+    "finalUrl": "http://localhost:3001/backoffice/inventory/products",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 223,
+    "lcpMs": 625,
+    "tbtMs": 2,
+    "cls": 0,
+    "speedIndexMs": 317,
+    "ttfbMs": 3,
+    "lcpElement": "<h1 class=\"text-2xl sm:text-3xl font-bold text-gray-900\">"
+  }
+}

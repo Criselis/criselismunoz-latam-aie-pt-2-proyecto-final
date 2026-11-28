@@ -1,0 +1,13 @@
+{
+  "name": "nexova-lighthouse-audit",
+  "private": true,
+  "type": "module",
+  "description": "Runs Lighthouse against the production builds of uis/website and uis/backoffice",
+  "scripts": {
+    "audit": "node run.mjs"
+  },
+  "devDependencies": {
+    "lighthouse": "^12",
+    "puppeteer-core": "^24"
+  }
+}

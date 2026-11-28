@@ -1,0 +1,21 @@
+{
+  "website-home-mobile": {
+    "url": "http://localhost:3000/",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3000/",
+    "performanceRuns": [
+      97
+    ],
+    "performance": 97,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 797,
+    "lcpMs": 2590,
+    "tbtMs": 57,
+    "cls": 0,
+    "speedIndexMs": 1057,
+    "ttfbMs": 11,
+    "lcpElement": "<a class=\"inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold …\" aria-label=\"Únete a nuestro banco de talento\" href=\"/application\">"
+  }
+}

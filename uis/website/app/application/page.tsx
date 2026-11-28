@@ -291,7 +291,7 @@ export default function ApplicationPage() {
               <NexovaLogo />
               <span className="font-semibold tracking-tight">Nexova</span>
             </Link>
-            <Link href="/" className="text-sm font-medium text-gray-600 hover:text-indigo-700 transition-colors" aria-label="Volver a la página principal">
+            <Link href="/" className="text-sm font-medium text-gray-600 hover:text-indigo-700 transition-colors">
               ← Volver al sitio
             </Link>
           </nav>
@@ -336,7 +336,7 @@ export default function ApplicationPage() {
             <NexovaLogo />
             <span className="font-semibold tracking-tight">Nexova</span>
           </Link>
-          <Link href="/" className="text-sm font-medium text-gray-600 hover:text-indigo-700 transition-colors" aria-label="Volver a la página principal">
+          <Link href="/" className="text-sm font-medium text-gray-600 hover:text-indigo-700 transition-colors">
             ← Volver al sitio
           </Link>
         </nav>

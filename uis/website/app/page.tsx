@@ -126,7 +126,7 @@ export default function Home() {
               </a></li>
             )}
           </ul>
-          <Link href="/application" className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" aria-label="Únete a nuestro banco de talento">
+          <Link href="/application" className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
             Únete al banco de talento
           </Link>
         </nav>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
+import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
 
 // SVG Icons as components
 const NexovaLogo = ({ className = "w-8 h-8" }: { className?: string }) => (
@@ -85,23 +85,7 @@ const PersonIcon = () => (
 const BACKOFFICE_URL = process.env.NEXT_PUBLIC_BACKOFFICE_URL;
 
 export default function Home() {
-  useEffect(() => {
-    // Intersection Observer for fade-in animations
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    document.querySelectorAll(".fade-in").forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
+  useRevealOnScroll();
 
   return (
     <div className="font-sans text-gray-800 antialiased">

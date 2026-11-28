@@ -1,0 +1,44 @@
+{
+  "backoffice-tracker-desktop": {
+    "url": "http://localhost:3001/tracker",
+    "form": "desktop",
+    "finalUrl": "http://localhost:3001/tracker",
+    "performanceRuns": [
+      100,
+      100,
+      100
+    ],
+    "performance": 100,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 227,
+    "lcpMs": 607,
+    "tbtMs": 16,
+    "cls": 0.001,
+    "speedIndexMs": 457,
+    "ttfbMs": 3,
+    "lcpElement": "<h1 class=\"text-2xl sm:text-3xl font-bold text-gray-900\">"
+  },
+  "backoffice-tracker-mobile": {
+    "url": "http://localhost:3001/tracker",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3001/tracker",
+    "performanceRuns": [
+      91,
+      94,
+      96
+    ],
+    "performance": 94,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 772,
+    "lcpMs": 2952,
+    "tbtMs": 113,
+    "cls": 0.001,
+    "speedIndexMs": 772,
+    "ttfbMs": 5,
+    "lcpElement": "<p class=\"mt-1 text-sm text-gray-500\">"
+  }
+}

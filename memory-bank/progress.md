@@ -25,6 +25,7 @@
 - **Hito 4 — AI-driven Engineering** (`feature/agent-memory-bank`): `BRIEFING.md`, `memory-bank/`, `AGENTS.md`, `.agents/rules` y `.agents/skills`.
 - **Propuesta de arquitectura del backend** (`feature/backend-architecture-proposal`): `docs/ARCHITECTURE_PROPOSAL.md`. Propone una arquitectura en capas organizada por dominios (`domains/<dominio>/` con router, service, repository, schemas y models), rutas bajo `/api/v1`, `CORS_ORIGINS` por entorno y una migración dominio a dominio. Pendiente de revisión: si se acepta, registrar las decisiones en `techContext.md`.
 - **Analizador de incidencias** (`feature/incidents-analyzer`): `scripts/analyze.py` (consola + exportación a `results.csv`), `POST /api/incidents/analyze` y `GET /api/incidents/results/export`, y la página `/incidents/analysis` del backoffice (enlace "Análisis de tickets" en el menú). La validación y las métricas viven solo en `packages/shared/incidents_analysis.py`, que importan el script y la API. Con `scripts/incidents-nexova.csv` produce exactamente los valores del briefing oficial (100 filas, 96 válidas, 4 inválidas, satisfacción 3.84). Nunca imprime ni exporta emails. El último análisis se guarda en la memoria del proceso de la API. Pendiente: PR con las capturas de consola e interfaz.
+- **Migración del sitio público** (`feature/website-landing`): la landing y el formulario del Hito 1 pasan de `uis/backoffice` a `uis/website` (con Tailwind). El `/` del backoffice redirige a `/tracker`, y los frontends se enlazan entre sí con `NEXT_PUBLIC_WEBSITE_URL` y `NEXT_PUBLIC_BACKOFFICE_URL`. Se corrigió además el build de producción del backoffice, que fallaba porque las páginas de órdenes de inventario usaban `useSearchParams()` sin `<Suspense>`. Es la base de la auditoría de rendimiento frontend.
 
 ## Problemas conocidos / deuda técnica
 
@@ -32,7 +33,7 @@
 2. **`main` desactualizado:** termina en el Hito 3. Las ramas posteriores no se mergearon; hay que integrarlas en orden mediante PR.
 3. **Duplicado `uis/talent-pipeline-tracker`**: su `app/` es igual a la de `uis/backoffice`. Hay que decidir si se elimina.
 4. **Artefactos versionados en el historial:** `node_modules`, `.venv` y `coverage/`.
-5. **`uis/website`** es solo un esqueleto: falta migrar la landing del Hito 1 (SEO, schema.org, accesibilidad).
+5. **Calidad del frontend:** ESLint marca `setState` síncrono dentro de `useEffect` en las páginas de inventario (renders en cascada); la animación `fade-in` deja el contenido con `opacity: 0` hasta que corre el JavaScript; faltan SEO y schema.org en `uis/website`. Se abordará en la auditoría de rendimiento.
 6. **Recarga en caliente en Docker sobre Windows:** los cambios hechos desde Windows no llegan a `next dev` dentro del contenedor (bind mount de Docker Desktop). Probar `watchOptions.pollIntervalMs` no lo resolvió. Para desarrollar en Windows, usar el repo dentro de WSL2 o `npm run dev` en local. En Linux (VPS/Codespaces) debería funcionar, pero no está verificado.
 7. **Cobertura de tests:** faltan tests de `records`, `incidents` (en `tests/`), `profiles`, `users` e `inventory`.
 

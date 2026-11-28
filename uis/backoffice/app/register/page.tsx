@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
+import { PublicSiteLink } from "@/lib/components";
 
 const NexovaLogo = ({ className = "w-8 h-8" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -124,12 +125,7 @@ export default function RegisterPage() {
             <NexovaLogo />
             <span className="font-semibold tracking-tight">Nexova</span>
           </Link>
-          <Link
-            href="/"
-            className="text-sm font-medium text-gray-500 hover:text-indigo-700 transition-colors"
-          >
-            ← Sitio público
-          </Link>
+          <PublicSiteLink />
         </nav>
       </header>
 

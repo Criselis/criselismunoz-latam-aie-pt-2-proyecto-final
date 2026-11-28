@@ -153,14 +153,20 @@ export function Header() {
               </Link>
             </>
           )}
-          <Link
-            href="/"
-            className="text-sm font-medium text-gray-500 hover:text-indigo-700 transition-colors"
-          >
-            ← Sitio público
-          </Link>
+          <PublicSiteLink />
         </div>
       </nav>
     </header>
+  );
+}
+
+/** Link to the public website (uis/website, a separate app). Hidden when the URL is not configured. */
+export function PublicSiteLink() {
+  const url = process.env.NEXT_PUBLIC_WEBSITE_URL;
+  if (!url) return null;
+  return (
+    <a href={url} className="text-sm font-medium text-gray-500 hover:text-indigo-700 transition-colors">
+      ← Sitio público
+    </a>
   );
 }

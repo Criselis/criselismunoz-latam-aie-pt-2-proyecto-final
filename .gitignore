@@ -34,3 +34,6 @@ audit/*/*.json
 !audit/*/summary.json
 !audit/lighthouse/package.json
 !audit/lighthouse/package-lock.json
+audit/steps/*/*.html
+audit/steps/*/*.json
+!audit/steps/*/summary.json

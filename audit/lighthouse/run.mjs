@@ -2,6 +2,7 @@
 //
 //   node run.mjs before        -> audit/before/
 //   node run.mjs after         -> audit/after/
+//   ONLY=website-home-mobile node run.mjs steps/01-favicon   -> re-measure one page after a fix
 //
 // Prerequisites (see AUDIT.md): website on WEBSITE_URL and backoffice on
 // BACKOFFICE_URL served with `next build && next start`, and the API on API_URL.
@@ -108,8 +109,11 @@ async function main() {
   const browser = await puppeteer.launch({ executablePath: CHROME_PATH, headless: true, args: ["--no-sandbox"] });
   const port = Number(new URL(browser.wsEndpoint()).port);
   const results = {};
+  // ONLY=website-home-mobile,backoffice-tracker-mobile re-measures just those pages after a fix.
+  const only = process.env.ONLY?.split(",").map((id) => id.trim());
+  const targets = only ? TARGETS.filter((t) => only.includes(t.id)) : TARGETS;
 
-  for (const target of TARGETS) {
+  for (const target of targets) {
     const runs = [];
     for (let i = 0; i < RUNS; i++) {
       const page = await browser.newPage();

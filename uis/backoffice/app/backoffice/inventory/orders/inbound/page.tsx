@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getProducts, createInboundOrder } from "@/lib/inventory";
 import { AuthGuard } from "@/lib/auth-guard";
@@ -20,7 +20,8 @@ const emptyForm: InboundOrderCreate = {
   notes: "",
 };
 
-export default function InboundOrderPage() {
+// useSearchParams() needs a Suspense boundary for the production build.
+function InboundOrderContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const preselectedId = searchParams.get("product_id") || "";
@@ -254,5 +255,23 @@ export default function InboundOrderPage() {
         </main>
       </div>
     </AuthGuard>
+  );
+}
+
+export default function InboundOrderPage() {
+  return (
+    <Suspense fallback={
+      <div className="font-sans text-gray-800 antialiased bg-gray-50 min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <Spinner className="w-8 h-8 text-indigo-600 mx-auto" />
+            <p className="mt-4 text-sm text-gray-500">Cargando...</p>
+          </div>
+        </main>
+      </div>
+    }>
+      <InboundOrderContent />
+    </Suspense>
   );
 }

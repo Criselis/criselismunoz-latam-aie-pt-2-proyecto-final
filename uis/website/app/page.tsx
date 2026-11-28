@@ -1,7 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { useRevealOnScroll } from "@/lib/useRevealOnScroll";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 
 // SVG Icons as components
 const NexovaLogo = ({ className = "w-8 h-8" }: { className?: string }) => (
@@ -84,11 +82,11 @@ const PersonIcon = () => (
 // The internal backoffice is a separate app; its public URL comes from the environment.
 const BACKOFFICE_URL = process.env.NEXT_PUBLIC_BACKOFFICE_URL;
 
+// Server Component: the landing is static content. Only <RevealOnScroll /> runs on the client.
 export default function Home() {
-  useRevealOnScroll();
-
   return (
     <div className="font-sans text-gray-800 antialiased">
+      <RevealOnScroll />
       {/* ===== HEADER ===== */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100" role="banner">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16" aria-label="Navegación principal">

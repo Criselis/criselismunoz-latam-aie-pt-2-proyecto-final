@@ -88,3 +88,24 @@ Se implementan **D1** (Custom Hook) y **D2** (componente reutilizable) porque es
 ## 5. Skills de agente
 
 No se instalaron las skills `core-web-vitals`, `performance` ni `web-perf`. El enunciado las deja como opcionales. Las correcciones se guían por los diagnósticos de Lighthouse (elemento LCP, tira de fotogramas, insights) y por el análisis del código. Cada problema se vuelve a medir en su URL después de corregirlo (ver `REPORT.md`).
+
+## 6. Notas posteriores a la medición inicial
+
+### Comparación A/B en la misma sesión
+La línea base de §2 se tomó el 2026-11-27. Para la comparación final, el build original (commit `e891bac`, antes de cualquier corrección) se volvió a medir **en la misma sesión que el build final**: dos `next start` en paralelo (`:3100`/`:3101` el original desde un `git worktree`, `:3000`/`:3001` el corregido), **5 ejecuciones por vista** y la misma API. Así las dos columnas de `REPORT.md` comparten máquina, carga y temperatura. Los datos están en [`audit/after/baseline-rerun/summary.json`](audit/after/baseline-rerun/summary.json).
+
+### Ruido de medición: portátil con batería
+Durante el paso 08 el móvil del tracker dio TBT 899 ms. Una página de control sin cambios bajó en ese momento de 97 a 74. La causa era que el portátil estaba con batería: Windows limita la CPU y Lighthouse multiplica esa lentitud por 4 en móvil. Con el cargador conectado, el control volvió a 98 y el paso se repitió. **Todas las cifras de `REPORT.md` están tomadas con el equipo enchufado.** Aun así, el rendimiento móvil simulado varía ±5 puntos entre ejecuciones (ver `performanceRuns` en cada `summary.json`). Por eso se usa la mediana y no se da por buena una mejora de 1–2 puntos.
+
+### P8 · Website — se precargaba una fuente que ninguna vista usa
+El layout cargaba `Geist_Mono` con `next/font`. Eso añade un `<link rel="preload">` de un woff2 que compite con el CSS y la fuente principal en la ruta crítica. Ninguna clase `font-mono` aparece en el website. **Causa raíz:** es un resto de la plantilla de `create-next-app`.
+
+### Vistas añadidas al backoffice
+En la comparación A/B, el tracker móvil (la única vista del backoffice con margen) quedó dentro del ruido (96 → 95, con ejecuciones entre 65 y 97). Se añadieron dos vistas con problemas **deterministas**, que no dependen del ruido:
+
+| Vista | Perf. | A11y | Problema | Causa raíz |
+|---|---|---|---|---|
+| Backoffice `/incidents` · móvil | 92 | **92** | P9: contraste de las etiquetas de las tarjetas de métricas; P10: los `<select>` de estado de cada fila no tienen nombre accesible | `opacity-80` sobre un texto de color que ya estaba en el límite; `<select>` sin `<label>` ni `aria-label` |
+| Backoffice `/register` · móvil | **81** | **96** | P11: el texto "(opcional)" en `text-gray-400` (2.5:1) | Color decorativo usado para texto informativo |
+
+Capturas de la medición original: [incidencias](audit/before/backoffice-incidents-mobile.jpg) y [registro](audit/before/backoffice-register-mobile.jpg).

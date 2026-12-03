@@ -276,7 +276,7 @@ export default function IncidentsPage() {
         <section className="mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
           {summaryCards.map((card) => (
             <div key={card.label} className={`rounded-xl border border-gray-200 ${card.accent} p-4`}>
-              <p className="text-xs font-medium uppercase tracking-wide opacity-80">{card.label}</p>
+              <p className="text-xs font-medium uppercase tracking-wide">{card.label}</p>
               <p className="mt-3 text-3xl font-bold">{card.value}</p>
             </div>
           ))}

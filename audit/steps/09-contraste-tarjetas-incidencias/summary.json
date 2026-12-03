@@ -1,0 +1,21 @@
+{
+  "backoffice-incidents-mobile": {
+    "url": "http://localhost:3001/incidents",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3001/incidents",
+    "performanceRuns": [
+      96
+    ],
+    "performance": 96,
+    "accessibility": 96,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 773,
+    "lcpMs": 2548,
+    "tbtMs": 144,
+    "cls": 0.012,
+    "speedIndexMs": 773,
+    "ttfbMs": 24,
+    "lcpElement": "<p class=\"mt-1 text-sm text-gray-500\">"
+  }
+}

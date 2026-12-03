@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getOrders } from "@/lib/inventory";
 import { AuthGuard } from "@/lib/auth-guard";
 import { Header, Spinner } from "@/lib/components";
@@ -14,21 +14,24 @@ function friendlyError(error: unknown, fallback: string) {
   return fallback;
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("es-ES", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
-}
+// Built once per module: creating an Intl.DateTimeFormat is far more expensive
+// than calling .format(), and this page formats one date per order.
+const DATE_FORMAT = new Intl.DateTimeFormat("es-ES", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+type OrderRow = OrderOut & { createdLabel: string };
+type OrderType = "all" | "inbound" | "outbound";
 
 export default function OrdersHistoryPage() {
   const [orders, setOrders] = useState<OrderOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filterType, setFilterType] = useState<"all" | "inbound" | "outbound">("all");
+  const [filterType, setFilterType] = useState<OrderType>("all");
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -51,9 +54,24 @@ export default function OrdersHistoryPage() {
     void fetchOrders();
   }, [fetchOrders]);
 
-  const filtered = filterType === "all"
-    ? orders
-    : orders.filter((o) => o.order_type === filterType);
+  // The full history is thousands of rows (CACHING_REPORT.md). Format every
+  // date once per data load, not on every tab switch or re-render.
+  const rows = useMemo<OrderRow[]>(
+    () => orders.map((o) => ({ ...o, createdLabel: DATE_FORMAT.format(new Date(o.created_at)) })),
+    [orders],
+  );
+
+  // Counts shown on the tabs: one pass over the rows, only when the data changes.
+  const counts = useMemo(() => {
+    const result: Record<OrderType, number> = { all: rows.length, inbound: 0, outbound: 0 };
+    for (const row of rows) result[row.order_type] += 1;
+    return result;
+  }, [rows]);
+
+  const filtered = useMemo(
+    () => (filterType === "all" ? rows : rows.filter((o) => o.order_type === filterType)),
+    [rows, filterType],
+  );
 
   return (
     <AuthGuard>
@@ -104,6 +122,7 @@ export default function OrdersHistoryPage() {
                 }`}
               >
                 {t === "all" ? "Todos" : t === "inbound" ? "Recepciones" : "Entregas"}
+                {!loading && <span className="ml-1.5 text-xs text-gray-400">{counts[t]}</span>}
               </button>
             ))}
           </div>
@@ -242,7 +261,7 @@ export default function OrdersHistoryPage() {
 
                         {/* Date */}
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {formatDate(order.created_at)}
+                          {order.createdLabel}
                         </td>
                       </tr>
                     ))}

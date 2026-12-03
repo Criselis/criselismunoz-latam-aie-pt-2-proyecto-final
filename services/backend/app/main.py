@@ -6,6 +6,7 @@ Run with:
 """
 
 import logging
+import time
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -40,6 +41,27 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
 )
+
+
+timing_logger = logging.getLogger("nexova-api.timing")
+
+
+@app.middleware("http")
+async def timing_middleware(request: Request, call_next):
+    """Log the duration of every request and expose it as a Server-Timing header.
+
+    Used to find caching candidates with evidence (see CACHING_REPORT.md).
+    """
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = (time.perf_counter() - start) * 1000
+    response.headers["Server-Timing"] = f"app;dur={duration_ms:.1f}"
+    timing_logger.info(
+        "%s %s -> %s | %.1fms | cache=%s",
+        request.method, request.url.path, response.status_code, duration_ms,
+        response.headers.get("X-Cache", "-"),
+    )
+    return response
 
 
 @app.exception_handler(RequestValidationError)

@@ -26,6 +26,7 @@ os.environ["NEXOVA_TINYDB_PATH"] = _tmp_db_path
 
 # Now it's safe to import app modules
 from app.main import app  # noqa: E402
+from app.cache import cache  # noqa: E402
 from app.database import users_table, profiles_table, reset_tokens_table  # noqa: E402
 from app.auth import hash_password  # noqa: E402
 from app.schemas import new_uuid, now_iso  # noqa: E402
@@ -36,8 +37,10 @@ from app.schemas import new_uuid, now_iso  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def _clean_db():
-    """Wipe all tables between tests so they stay isolated."""
+    """Wipe all tables (and the response cache) between tests so they stay isolated."""
+    cache.clear()
     yield
+    cache.clear()
     users_table.truncate()
     profiles_table.truncate()
     reset_tokens_table.truncate()

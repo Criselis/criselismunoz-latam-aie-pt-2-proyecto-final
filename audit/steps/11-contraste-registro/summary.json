@@ -1,0 +1,21 @@
+{
+  "backoffice-register-mobile": {
+    "url": "http://localhost:3001/register",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3001/register",
+    "performanceRuns": [
+      88
+    ],
+    "performance": 88,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 792,
+    "lcpMs": 2943,
+    "tbtMs": 313,
+    "cls": 0,
+    "speedIndexMs": 1363,
+    "ttfbMs": 27,
+    "lcpElement": "<p class=\"mt-2 text-sm text-gray-500\">"
+  }
+}

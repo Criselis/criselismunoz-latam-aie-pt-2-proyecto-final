@@ -225,7 +225,7 @@ export default function RegisterPage() {
               {/* Phone (optional) */}
               <div>
                 <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Teléfono <span className="text-gray-400 font-normal">(opcional)</span>
+                  Teléfono <span className="text-gray-500 font-normal">(opcional)</span>
                 </label>
                 <input
                   id="phone"
@@ -245,7 +245,7 @@ export default function RegisterPage() {
               {/* LinkedIn URL (optional) */}
               <div>
                 <label htmlFor="linkedin_url" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  LinkedIn <span className="text-gray-400 font-normal">(opcional)</span>
+                  LinkedIn <span className="text-gray-500 font-normal">(opcional)</span>
                 </label>
                 <input
                   id="linkedin_url"

@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from fastapi.responses import Response
 
 from app.auth import get_current_user
+from app.schemas import IncidentsAnalysisOut
 
 # ── Buscar dinámicamente la raíz del monorepo (funciona en host y dentro de Docker) ──
 _repo_root = Path(__file__).resolve()
@@ -30,7 +31,7 @@ router = APIRouter(prefix="/incidents", tags=["incidents-analysis"])
 _last_analysis: dict[str, Any] | None = None
 
 
-@router.post("/analyze")
+@router.post("/analyze", response_model=IncidentsAnalysisOut)
 async def analyze_incidents_file(
     file: UploadFile = File(..., description="Support tickets CSV exported from the helpdesk"),
     _current_user: dict = Depends(get_current_user),
@@ -74,10 +75,15 @@ async def analyze_incidents_file(
         )
 
     _last_analysis = result
-    return result
+    return IncidentsAnalysisOut.model_validate(result)
 
 
-@router.get("/results/export")
+@router.get(
+    "/results/export",
+    response_model=None,  # file download, not JSON
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}, "description": "CSV with one metric per row"}},
+)
 async def export_last_analysis(
     _current_user: dict = Depends(get_current_user),
 ):

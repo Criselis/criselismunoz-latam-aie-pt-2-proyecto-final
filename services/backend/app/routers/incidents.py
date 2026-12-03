@@ -137,7 +137,7 @@ async def patch_incident(
     return to_incident_out(updated)
 
 
-@router.delete("/{incident_id}", status_code=204)
+@router.delete("/{incident_id}", status_code=204, response_model=None)
 async def delete_incident(
     incident_id: str,
     _current_user: dict = Depends(get_current_user),

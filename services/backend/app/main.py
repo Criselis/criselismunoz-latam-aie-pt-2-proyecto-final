@@ -25,6 +25,7 @@ from app.routers import inventory as inventory_router
 from app.auth import get_current_user
 from app.crud import profiles as crud_profiles
 from app.crud.incidents import seed_incidents
+from app.schemas import HealthOut, MeOut
 from app.seed_inventory import seed_inventory_tables
 
 # ── Logging ─────────────────────────────────────────────────────────
@@ -109,25 +110,23 @@ async def seed_initial_data():
 
 # ── GET /auth/me — combined user + profile ─────────────────────────
 # The frontend expects this endpoint to return user profile info.
-@app.get("/auth/me", tags=["auth"])
+@app.get("/auth/me", tags=["auth"], response_model=MeOut)
 async def auth_me(current_user: dict = Depends(get_current_user)):
-    """Return the profile of the currently authenticated user
-    (combined user credentials + profile data)."""
-    profile = crud_profiles.get_profile_by_user_id(current_user["id"])
-    return {
-        "id": current_user["id"],
-        "email": current_user["email"],
-        "role": current_user["role"],
-        "name": profile.get("name") if profile else None,
-        "full_name": profile.get("name") if profile else None,
-        "phone": profile.get("phone") if profile else None,
-        "address": profile.get("address") if profile else None,
-        "created_at": current_user["created_at"],
-        "updated_at": profile.get("updated_at") if profile else current_user["created_at"],
-    }
+    """Return the caller's own account and profile. Never includes the password hash."""
+    profile = crud_profiles.get_profile_by_user_id(current_user["id"]) or {}
+    return MeOut(
+        id=current_user["id"],
+        email=current_user["email"],
+        role=current_user["role"],
+        name=profile.get("name"),
+        phone=profile.get("phone"),
+        address=profile.get("address"),
+        created_at=current_user["created_at"],
+        updated_at=profile.get("updated_at") or current_user["created_at"],
+    )
 
 
 # ── Health check ───────────────────────────────────────────────────
-@app.get("/health", tags=["health"])
+@app.get("/health", tags=["health"], response_model=HealthOut)
 async def health():
-    return {"status": "ok", "service": "nexova-api"}
+    return HealthOut(status="ok", service="nexova-api")

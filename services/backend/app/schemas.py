@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 from typing import Optional
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 # ── Buscar dinámicamente la raíz del monorepo (funciona en host y dentro de Docker) ──
 _repo_root = Path(__file__).resolve()
@@ -42,6 +42,13 @@ from packages.shared.incident_rules import (
 )
 
 
+# ===== Base classes =====
+
+class InputModel(BaseModel):
+    """Base for every request body: unknown fields are rejected (400), never silently ignored."""
+    model_config = ConfigDict(extra="forbid")
+
+
 # ===== Role enum =====
 
 class UserRole(str, Enum):
@@ -52,7 +59,7 @@ class UserRole(str, Enum):
 
 # ===== Auth =====
 
-class LoginRequest(BaseModel):
+class LoginRequest(InputModel):
     email: str
     password: str
 
@@ -69,11 +76,11 @@ class TokenPayload(BaseModel):
 
 # ===== Password Reset schemas =====
 
-class ForgotPasswordRequest(BaseModel):
+class ForgotPasswordRequest(InputModel):
     email: str
 
 
-class ResetPasswordRequest(BaseModel):
+class ResetPasswordRequest(InputModel):
     token: str
     new_password: str
 
@@ -87,7 +94,7 @@ class ResetPasswordRequest(BaseModel):
         return v
 
 
-class ChangePasswordRequest(BaseModel):
+class ChangePasswordRequest(InputModel):
     current_password: str
     new_password: str
 
@@ -107,10 +114,11 @@ class MessageOut(BaseModel):
 
 # ===== User schemas =====
 
-class UserCreate(BaseModel):
+class UserCreate(InputModel):
+    """Registration body (POST /users). `full_name` is accepted as an alias of `name`."""
     email: str
     password: str
-    name: Optional[str] = None
+    name: Optional[str] = Field(default=None, validation_alias=AliasChoices("name", "full_name"))
     phone: Optional[str] = None
     address: Optional[str] = None
 
@@ -132,7 +140,7 @@ class UserCreate(BaseModel):
         return v
 
 
-class UserUpdate(BaseModel):
+class UserUpdate(InputModel):
     email: Optional[str] = None
     password: Optional[str] = None
     role: Optional[UserRole] = None
@@ -157,6 +165,7 @@ class UserUpdate(BaseModel):
 
 
 class UserOut(BaseModel):
+    """User detail (protected admin routes). Never includes credentials."""
     id: str
     email: str
     is_active: bool
@@ -164,11 +173,27 @@ class UserOut(BaseModel):
     created_at: str  # ISO datetime
 
 
-# ===== Profile schemas =====
-
-class ProfileOut(BaseModel):
+class UserListItem(BaseModel):
+    """GET /users — only what a user list needs."""
     id: str
-    user_id: str
+    email: str
+    role: UserRole
+    is_active: bool
+
+
+class UserCreatedOut(BaseModel):
+    """POST /users (public registration) — confirmation without email or credentials."""
+    id: str
+    role: UserRole
+    is_active: bool
+    created_at: str
+
+
+class MeOut(BaseModel):
+    """GET /auth/me — the caller's own account and profile (email allowed: it is their own)."""
+    id: str
+    email: str
+    role: UserRole
     name: Optional[str] = None
     phone: Optional[str] = None
     address: Optional[str] = None
@@ -176,7 +201,17 @@ class ProfileOut(BaseModel):
     updated_at: str
 
 
-class ProfileUpdate(BaseModel):
+# ===== Profile schemas =====
+
+class ProfileOut(BaseModel):
+    """/profiles/me — editable profile fields only (no profile id, no user_id foreign key)."""
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    updated_at: str
+
+
+class ProfileUpdate(InputModel):
     name: Optional[str] = None
     phone: Optional[str] = None
     address: Optional[str] = None
@@ -184,7 +219,7 @@ class ProfileUpdate(BaseModel):
 
 # ===== Record (candidate) schemas =====
 
-class RecordCreate(BaseModel):
+class RecordCreate(InputModel):
     full_name: str
     email: str
     phone: str
@@ -194,7 +229,7 @@ class RecordCreate(BaseModel):
     experience_years: int = 0
 
 
-class RecordUpdate(BaseModel):
+class RecordUpdate(InputModel):
     full_name: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
@@ -207,6 +242,7 @@ class RecordUpdate(BaseModel):
 
 
 class RecordOut(BaseModel):
+    """Candidate detail and write confirmations. `user_uuid` (creator id) stays internal."""
     id: str
     full_name: str
     email: str
@@ -218,9 +254,20 @@ class RecordOut(BaseModel):
     stage: str
     experience_years: int
     notes_count: int = 0
-    user_uuid: Optional[str] = None  # TinyDB user id
     applied_at: str
     updated_at: str
+
+
+class RecordListItem(BaseModel):
+    """GET /records — the fields the tracker table renders."""
+    id: str
+    full_name: str
+    email: str
+    position: str
+    experience_years: int
+    status: str
+    stage: str
+    notes_count: int = 0
 
 
 # ===== Incident schemas =====
@@ -255,7 +302,7 @@ class IncidentBranch(str, Enum):
     miami = INCIDENT_BRANCH_MIAMI
 
 
-class IncidentCreate(BaseModel):
+class IncidentCreate(InputModel):
     title: str = Field(..., min_length=1, max_length=140)
     description: str = Field(..., min_length=1)
     category: IncidentCategory
@@ -270,7 +317,7 @@ class IncidentCreate(BaseModel):
         return v.strip()
 
 
-class IncidentUpdate(BaseModel):
+class IncidentUpdate(InputModel):
     title: Optional[str] = None
     description: Optional[str] = None
     category: Optional[IncidentCategory] = None
@@ -302,7 +349,7 @@ class IncidentOut(BaseModel):
 
 # ===== Incident status transition =====
 
-class IncidentStatusTransition(BaseModel):
+class IncidentStatusTransition(InputModel):
     """Request to transition an incident to a new status."""
     status: IncidentStatus
 
@@ -318,15 +365,74 @@ class IncidentsMetrics(BaseModel):
 
 # ===== Note schemas =====
 
-class NoteCreate(BaseModel):
-    content: str
+class NoteCreate(InputModel):
+    content: str = Field(..., max_length=5000)
+
+    @field_validator("content", mode="before")
+    @classmethod
+    def validate_content(cls, v: str) -> str:
+        if not isinstance(v, str) or not v.strip():
+            raise ValueError("el contenido de la nota no puede estar vacío")
+        return v.strip()
 
 
 class NoteOut(BaseModel):
+    """A note of a candidate. `record_id` is omitted: it is already in the URL."""
     id: str
-    record_id: str
     content: str
     created_at: str
+
+
+# ===== Health =====
+
+class HealthOut(BaseModel):
+    status: str
+    service: str
+
+
+# ===== Incidents CSV analysis (POST /api/incidents/analyze) =====
+
+class InvalidRuleCount(BaseModel):
+    rule: str
+    label: str
+    count: int
+
+
+class CategoryCount(BaseModel):
+    category: str
+    count: int
+    percentage: float
+
+
+class StatusCount(BaseModel):
+    status: str
+    count: int
+    percentage: float
+
+
+class ScoreCount(BaseModel):
+    score: int
+    label: str
+    count: int
+
+
+class SatisfactionSummary(BaseModel):
+    closed_tickets: int
+    scored_tickets: int
+    average_score: Optional[float] = None
+    distribution: list[ScoreCount]
+
+
+class IncidentsAnalysisOut(BaseModel):
+    """Aggregated metrics only: no ticket rows and no customer emails leave the API."""
+    source_file: str
+    total_records: int
+    valid_records: int
+    invalid_records: int
+    invalid_breakdown: list[InvalidRuleCount]
+    by_category: list[CategoryCount]
+    by_status: list[StatusCount]
+    satisfaction: SatisfactionSummary
 
 
 # ===== Internal (TinyDB document) types =====
@@ -345,7 +451,7 @@ def now_iso() -> str:
 
 # ----- Product (TrainingProgram) -----
 
-class ProductCreate(BaseModel):
+class ProductCreate(InputModel):
     name: str = Field(..., min_length=1, max_length=255)
     sku: str = Field(..., min_length=1, max_length=100)
     description: Optional[str] = None
@@ -356,6 +462,7 @@ class ProductCreate(BaseModel):
 
 
 class ProductOut(BaseModel):
+    """Product detail and create confirmation."""
     id: str
     name: str
     sku: str
@@ -369,26 +476,40 @@ class ProductOut(BaseModel):
     updated_at: str
 
 
+class ProductListItem(BaseModel):
+    """GET /inventory/products — catalogue table and order selectors (no created_at)."""
+    id: str
+    name: str
+    sku: str
+    description: Optional[str] = None
+    duration_hours: int
+    price: float
+    max_participants: int
+    is_active: bool
+    current_stock: int = 0
+    updated_at: str
+
+
 # ----- Inbound order (StockEntry) -----
 
-class InboundOrderCreate(BaseModel):
+class InboundOrderCreate(InputModel):
     product_id: str = Field(..., description="UUID of the product (training program)")
     quantity: int = Field(..., gt=0)
     notes: Optional[str] = None
 
 
 class InboundOrderOut(BaseModel):
+    """Write confirmation. The creator is the caller, so user_uuid is not echoed back."""
     id: str
     product_id: str
     quantity: int
     created_at: str
-    user_uuid: str
     notes: Optional[str] = None
 
 
 # ----- Outbound order (StockExit) -----
 
-class OutboundOrderCreate(BaseModel):
+class OutboundOrderCreate(InputModel):
     product_id: str = Field(..., description="UUID of the product (training program)")
     quantity: int = Field(..., gt=0)
     reason: Optional[str] = None
@@ -396,18 +517,19 @@ class OutboundOrderCreate(BaseModel):
 
 
 class OutboundOrderOut(BaseModel):
+    """Write confirmation. The creator is the caller, so user_uuid is not echoed back."""
     id: str
     product_id: str
     quantity: int
     reason: Optional[str] = None
     created_at: str
-    user_uuid: str
     notes: Optional[str] = None
 
 
 # ----- Combined order response -----
 
 class OrderOut(BaseModel):
+    """GET /inventory/orders — flat row: product and author are projected, not nested."""
     id: str
     order_type: str  # "inbound" | "outbound"
     product_id: str
@@ -415,5 +537,5 @@ class OrderOut(BaseModel):
     quantity: int
     reason: Optional[str] = None
     created_at: str
-    user_uuid: str
+    created_by: str  # author's profile name (TinyDB user id stays internal)
     notes: Optional[str] = None

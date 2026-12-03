@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.auth import get_current_user
 from app.crud import records as crud_records
 from app.crud import notes as crud_notes
-from app.schemas import RecordCreate, RecordOut, RecordUpdate
+from app.schemas import NoteCreate, NoteOut, RecordCreate, RecordListItem, RecordOut, RecordUpdate
 
 logger = logging.getLogger("nexova-api.records")
 
@@ -30,10 +30,26 @@ def _to_record_out(r: dict) -> RecordOut:
         stage=r["stage"],
         experience_years=r["experience_years"],
         notes_count=r.get("notes_count", 0),
-        user_uuid=r.get("user_uuid"),
         applied_at=r["applied_at"],
         updated_at=r["updated_at"],
     )
+
+
+def _to_record_list_item(r: dict) -> RecordListItem:
+    return RecordListItem(
+        id=r["id"],
+        full_name=r["full_name"],
+        email=r["email"],
+        position=r["position"],
+        experience_years=r["experience_years"],
+        status=r["status"],
+        stage=r["stage"],
+        notes_count=r.get("notes_count", 0),
+    )
+
+
+def _to_note_out(n: dict) -> NoteOut:
+    return NoteOut(id=n["id"], content=n["content"], created_at=n["created_at"])
 
 
 def _update_or_404(record_id: str, body: RecordUpdate) -> dict:
@@ -49,7 +65,7 @@ def _update_or_404(record_id: str, body: RecordUpdate) -> dict:
     return updated
 
 
-@router.get("", response_model=list[RecordOut])
+@router.get("", response_model=list[RecordListItem])
 async def list_records(
     status: str | None = None,
     stage: str | None = None,
@@ -58,7 +74,7 @@ async def list_records(
 ):
     """List all candidate records (protected). Supports filtering."""
     records = crud_records.get_all_records(status=status, stage=stage, search=search)
-    return [_to_record_out(r) for r in records]
+    return [_to_record_list_item(r) for r in records]
 
 
 @router.get("/{record_id}", response_model=RecordOut)
@@ -104,7 +120,7 @@ async def patch_record(
     return _to_record_out(_update_or_404(record_id, body))
 
 
-@router.delete("/{record_id}", status_code=204)
+@router.delete("/{record_id}", status_code=204, response_model=None)
 async def delete_record(
     record_id: str,
     _current_user: dict = Depends(get_current_user),
@@ -118,7 +134,7 @@ async def delete_record(
 # ── Notes nested under /records/{record_id}/notes ──────────────────
 
 
-@router.get("/{record_id}/notes", tags=["notes"])
+@router.get("/{record_id}/notes", tags=["notes"], response_model=list[NoteOut])
 async def list_notes(
     record_id: str,
     _current_user: dict = Depends(get_current_user),
@@ -128,46 +144,25 @@ async def list_notes(
     if record is None:
         raise HTTPException(status_code=404, detail="Registro no encontrado")
     notes = crud_notes.get_notes_for_record(record_id)
-    return [
-        {
-            "id": n["id"],
-            "record_id": n["record_id"],
-            "content": n["content"],
-            "created_at": n["created_at"],
-        }
-        for n in notes
-    ]
+    return [_to_note_out(n) for n in notes]
 
 
-@router.post("/{record_id}/notes", status_code=201, tags=["notes"])
+@router.post("/{record_id}/notes", status_code=201, tags=["notes"], response_model=NoteOut)
 async def create_note(
     record_id: str,
-    body: dict = None,
+    body: NoteCreate,
     _current_user: dict = Depends(get_current_user),
 ):
-    """Add a note to a record (protected)."""
-    from app.schemas import NoteCreate
-
-    if body is None or "content" not in body:
-        raise HTTPException(status_code=422, detail="Campo 'content' requerido")
-    if not body["content"].strip():
-        raise HTTPException(status_code=422, detail="El contenido de la nota no puede estar vacío")
-
-    note_body = NoteCreate(content=body["content"].strip())
+    """Add a note to a record (protected). The body is validated by NoteCreate."""
     record = crud_records.get_record_by_id(record_id)
     if record is None:
         raise HTTPException(status_code=404, detail="Registro no encontrado")
-    note = crud_notes.create_note(record_id, note_body)
+    note = crud_notes.create_note(record_id, body)
     crud_records.increment_notes_count(record_id)
-    return {
-        "id": note["id"],
-        "record_id": note["record_id"],
-        "content": note["content"],
-        "created_at": note["created_at"],
-    }
+    return _to_note_out(note)
 
 
-@router.delete("/{record_id}/notes/{note_id}", status_code=204, tags=["notes"])
+@router.delete("/{record_id}/notes/{note_id}", status_code=204, tags=["notes"], response_model=None)
 async def delete_note(
     record_id: str,
     note_id: str,

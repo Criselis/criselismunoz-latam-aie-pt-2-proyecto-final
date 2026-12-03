@@ -21,11 +21,36 @@ class TestRegisterHappyPath:
             json={"email": "bob@example.com", "password": "secret123"},
         )
         body = resp.json()
-        assert "id" in body
-        assert body["email"] == "bob@example.com"
+        # Serialization contract (UserCreatedOut): confirmation only, no email echo.
+        assert set(body) == {"id", "role", "is_active", "created_at"}
         assert body["is_active"] is True
         assert body["role"] == "user"
-        assert "created_at" in body
+
+    def test_register_does_not_echo_email(self, client):
+        resp = client.post(
+            "/users",
+            json={"email": "bob@example.com", "password": "secret123"},
+        )
+        assert "email" not in resp.json()
+
+    def test_register_accepts_full_name_from_frontend(self, client):
+        """The register form sends full_name; it must be stored as the profile name."""
+        client.post(
+            "/users",
+            json={"email": "dana@example.com", "password": "secret123", "full_name": "Dana"},
+        )
+        token = client.post(
+            "/auth/login", json={"email": "dana@example.com", "password": "secret123"}
+        ).json()["access_token"]
+        me = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+        assert me.json()["name"] == "Dana"
+
+    def test_register_rejects_unknown_fields(self, client):
+        resp = client.post(
+            "/users",
+            json={"email": "eve@example.com", "password": "secret123", "role": "admin"},
+        )
+        assert resp.status_code == 400
 
     def test_register_does_not_leak_password(self, client):
         resp = client.post(
@@ -70,8 +95,7 @@ class TestRegisterEdgeCases:
             json={"email": "minimal@example.com", "password": "secret123"},
         )
         assert resp.status_code == 201
-        body = resp.json()
-        assert body["email"] == "minimal@example.com"
+        assert "id" in resp.json()
 
     def test_register_with_72char_password_accepted(self, client):
         resp = client.post(
@@ -94,7 +118,10 @@ class TestRegisterEdgeCases:
             json={"email": "UPPER@Example.COM", "password": "secret123"},
         )
         assert resp.status_code == 201
-        assert resp.json()["email"] == "upper@example.com"
+        login = client.post(
+            "/auth/login", json={"email": "upper@example.com", "password": "secret123"}
+        )
+        assert login.status_code == 200
 
     def test_register_passwordexactly6chars(self, client):
         resp = client.post(

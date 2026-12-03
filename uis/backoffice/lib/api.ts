@@ -2,6 +2,7 @@ import type {
   IncidentCreate,
   IncidentOut,
   IncidentPatch,
+  RecordListItem,
   RecordOut,
   NoteOut,
   NoteCreate,
@@ -85,7 +86,7 @@ export async function getRecords(params?: {
   search?: string;
   page?: number;
   limit?: number;
-}): Promise<RecordOut[]> {
+}): Promise<RecordListItem[]> {
   const searchParams = new URLSearchParams();
   if (params?.status) searchParams.set("status", params.status);
   if (params?.stage) searchParams.set("stage", params.stage);
@@ -94,7 +95,7 @@ export async function getRecords(params?: {
   if (params?.limit) searchParams.set("limit", String(params.limit));
 
   const qs = searchParams.toString();
-  return request<RecordOut[]>(`/records${qs ? `?${qs}` : ""}`);
+  return request<RecordListItem[]>(`/records${qs ? `?${qs}` : ""}`);
 }
 
 export async function getRecordById(id: string): Promise<RecordOut> {

@@ -7,13 +7,7 @@ import { getProfile, updateProfile } from "@/lib/auth-api";
 import { AuthGuard } from "@/lib/auth-guard";
 import { friendlyError } from "@/lib/errors";
 import type { UserProfile } from "@/lib/types";
-
-const NexovaLogo = ({ className = "w-8 h-8" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <circle cx="16" cy="16" r="14" stroke="currentColor" strokeWidth="2" fill="none"/>
-    <path d="M10 22V10h4l4 8 4-8h4v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
+import { NexovaLogo } from "@/lib/components";
 
 function ProfileContent() {
   const { logout } = useAuth();

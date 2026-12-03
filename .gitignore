@@ -27,3 +27,16 @@ data/*.json
 Thumbs.db
 # Exportaciones del analizador de incidencias (scripts/analyze.py)
 results.csv
+
+# Reportes completos de Lighthouse (se regeneran con audit/lighthouse/run.mjs)
+audit/*/*.html
+audit/*/*.json
+!audit/*/summary.json
+!audit/lighthouse/package.json
+!audit/lighthouse/package-lock.json
+audit/steps/*/*.html
+audit/steps/*/*.json
+!audit/steps/*/summary.json
+audit/*/*/*.html
+audit/*/*/*.json
+!audit/*/*/summary.json

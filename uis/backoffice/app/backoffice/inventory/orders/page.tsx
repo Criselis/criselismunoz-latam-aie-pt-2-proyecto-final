@@ -226,9 +226,9 @@ export default function OrdersHistoryPage() {
                           {order.reason || "—"}
                         </td>
 
-                        {/* User UUID */}
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-500">
-                          {order.user_uuid.slice(0, 8)}...
+                        {/* Author (flattened by the API to a display name) */}
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {order.created_by}
                         </td>
 
                         {/* Notes */}

@@ -1,0 +1,40 @@
+{
+  "website-home-mobile": {
+    "url": "http://localhost:3000/",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3000/",
+    "performanceRuns": [
+      94
+    ],
+    "performance": 94,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 788,
+    "lcpMs": 2629,
+    "tbtMs": 190,
+    "cls": 0,
+    "speedIndexMs": 1271,
+    "ttfbMs": 14,
+    "lcpElement": "<a class=\"inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold …\" href=\"/application\">"
+  },
+  "website-application-mobile": {
+    "url": "http://localhost:3000/application",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3000/application",
+    "performanceRuns": [
+      96
+    ],
+    "performance": 96,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 835,
+    "lcpMs": 2552,
+    "tbtMs": 127,
+    "cls": 0,
+    "speedIndexMs": 903,
+    "ttfbMs": 6,
+    "lcpElement": "<p class=\"text-amber-800 text-sm sm:text-base\">"
+  }
+}

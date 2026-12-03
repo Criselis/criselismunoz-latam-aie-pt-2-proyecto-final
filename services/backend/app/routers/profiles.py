@@ -12,6 +12,15 @@ from app.schemas import ProfileOut, ProfileUpdate
 router = APIRouter(prefix="/profiles", tags=["profiles"])
 
 
+def _to_profile_out(profile: dict) -> ProfileOut:
+    return ProfileOut(
+        name=profile.get("name"),
+        phone=profile.get("phone"),
+        address=profile.get("address"),
+        updated_at=profile["updated_at"],
+    )
+
+
 @router.get("/me", response_model=ProfileOut)
 async def get_my_profile(current_user: dict = Depends(get_current_user)):
     """Get the profile of the currently authenticated user."""
@@ -21,15 +30,7 @@ async def get_my_profile(current_user: dict = Depends(get_current_user)):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Perfil no encontrado",
         )
-    return ProfileOut(
-        id=profile["id"],
-        user_id=profile["user_id"],
-        name=profile.get("name"),
-        phone=profile.get("phone"),
-        address=profile.get("address"),
-        created_at=profile["created_at"],
-        updated_at=profile["updated_at"],
-    )
+    return _to_profile_out(profile)
 
 
 @router.put("/me", response_model=ProfileOut)
@@ -44,12 +45,4 @@ async def update_my_profile(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Perfil no encontrado",
         )
-    return ProfileOut(
-        id=updated["id"],
-        user_id=updated["user_id"],
-        name=updated.get("name"),
-        phone=updated.get("phone"),
-        address=updated.get("address"),
-        created_at=updated["created_at"],
-        updated_at=updated["updated_at"],
-    )
+    return _to_profile_out(updated)

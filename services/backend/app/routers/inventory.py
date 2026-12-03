@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlmodel import Session, func, select
 
 from app.auth import get_current_user
+from app.crud import profiles as crud_profiles
 from app.database import get_db
 from app.models import StockEntry, StockExit, TrainingProgram
 from app.schemas import (
@@ -29,6 +30,7 @@ from app.schemas import (
     OutboundOrderOut,
     OrderOut,
     ProductCreate,
+    ProductListItem,
     ProductOut,
 )
 
@@ -88,7 +90,7 @@ def _program_to_out(p: TrainingProgram, db: Session) -> ProductOut:
 # Products
 # ====================================================================
 
-@router.get("/products", response_model=list[ProductOut])
+@router.get("/products", response_model=list[ProductListItem])
 async def list_products(
     db: Session = Depends(get_db),
     _current_user: dict = Depends(get_current_user),
@@ -97,7 +99,21 @@ async def list_products(
     programs = db.exec(
         select(TrainingProgram).where(TrainingProgram.is_active == True)
     ).all()
-    return [_program_to_out(p, db) for p in programs]
+    return [
+        ProductListItem(
+            id=p.id,
+            name=p.name,
+            sku=p.sku,
+            description=p.description,
+            duration_hours=p.duration_hours,
+            price=p.price,
+            max_participants=p.max_participants,
+            is_active=p.is_active,
+            current_stock=_compute_stock(db, p.id),
+            updated_at=p.updated_at.isoformat(),
+        )
+        for p in programs
+    ]
 
 
 @router.get("/products/{product_id}", response_model=ProductOut)
@@ -196,7 +212,6 @@ async def create_inbound_order(
         product_id=entry.training_program_id,
         quantity=entry.quantity,
         created_at=entry.created_at.isoformat(),
-        user_uuid=entry.user_uuid,
         notes=entry.notes,
     )
 
@@ -247,7 +262,6 @@ async def create_outbound_order(
         quantity=exit_order.quantity,
         reason=exit_order.reason,
         created_at=exit_order.created_at.isoformat(),
-        user_uuid=exit_order.user_uuid,
         notes=exit_order.notes,
     )
 
@@ -263,28 +277,42 @@ async def list_orders(
     _current_user: dict = Depends(get_current_user),
 ):
     """
-    List all orders (inbound and outbound) with product data and user_uuid.
+    List all orders (inbound and outbound) as flat rows: product name and author name.
 
     Optionally filter by product_id. Each order includes the product name
     and the computed order type (inbound / outbound).
     """
     results: list[OrderOut] = []
+    author_names: dict[str, str] = {}
+    product_names: dict[str, str] = {}
+
+    def author_name(user_uuid: str) -> str:
+        # Flatten the TinyDB user to a display name; the internal id never leaves the API.
+        if user_uuid not in author_names:
+            profile = crud_profiles.get_profile_by_user_id(user_uuid) or {}
+            author_names[user_uuid] = profile.get("name") or "Usuario sin nombre"
+        return author_names[user_uuid]
+
+    def product_name(program_id: str) -> str:
+        if program_id not in product_names:
+            prog = db.get(TrainingProgram, program_id)
+            product_names[program_id] = prog.name if prog else "Unknown"
+        return product_names[program_id]
 
     # Fetch entries
     entry_stmt = select(StockEntry)
     if product_id:
         entry_stmt = entry_stmt.where(StockEntry.training_program_id == product_id)
     for e in db.exec(entry_stmt).all():
-        prog = db.get(TrainingProgram, e.training_program_id)
         results.append(OrderOut(
             id=e.id,
             order_type="inbound",
             product_id=e.training_program_id,
-            product_name=prog.name if prog else "Unknown",
+            product_name=product_name(e.training_program_id),
             quantity=e.quantity,
             reason=None,
             created_at=e.created_at.isoformat(),
-            user_uuid=e.user_uuid,
+            created_by=author_name(e.user_uuid),
             notes=e.notes,
         ))
 
@@ -293,16 +321,15 @@ async def list_orders(
     if product_id:
         exit_stmt = exit_stmt.where(StockExit.training_program_id == product_id)
     for e in db.exec(exit_stmt).all():
-        prog = db.get(TrainingProgram, e.training_program_id)
         results.append(OrderOut(
             id=e.id,
             order_type="outbound",
             product_id=e.training_program_id,
-            product_name=prog.name if prog else "Unknown",
+            product_name=product_name(e.training_program_id),
             quantity=e.quantity,
             reason=e.reason,
             created_at=e.created_at.isoformat(),
-            user_uuid=e.user_uuid,
+            created_by=author_name(e.user_uuid),
             notes=e.notes,
         ))
 

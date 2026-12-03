@@ -88,7 +88,7 @@ export function Badge({ children, className = "" }: { children: ReactNode; class
 }
 
 export function Header() {
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user, logout, loading } = useAuth();
   const router = useRouter();
 
   const handleLogout = () => {
@@ -104,7 +104,8 @@ export function Header() {
           <span className="font-semibold tracking-tight">Nexova</span>
         </Link>
         <div className="flex items-center gap-4">
-          {isAuthenticated ? (
+          {/* While the session is checked, show no account links (avoids flashing "Iniciar sesión") */}
+          {loading ? null : isAuthenticated ? (
             <>
               <Link
                 href="/account/profile"
@@ -153,14 +154,20 @@ export function Header() {
               </Link>
             </>
           )}
-          <Link
-            href="/"
-            className="text-sm font-medium text-gray-500 hover:text-indigo-700 transition-colors"
-          >
-            ← Sitio público
-          </Link>
+          <PublicSiteLink />
         </div>
       </nav>
     </header>
+  );
+}
+
+/** Link to the public website (uis/website, a separate app). Hidden when the URL is not configured. */
+export function PublicSiteLink() {
+  const url = process.env.NEXT_PUBLIC_WEBSITE_URL;
+  if (!url) return null;
+  return (
+    <a href={url} className="text-sm font-medium text-gray-500 hover:text-indigo-700 transition-colors">
+      ← Sitio público
+    </a>
   );
 }

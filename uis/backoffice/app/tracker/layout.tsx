@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthGuard } from "@/lib/auth-guard";
+import { TrackerShell } from "./tracker-shell";
 
 export const metadata: Metadata = {
   title: "Tracker de Talento - Nexova",
@@ -11,5 +12,5 @@ export default function TrackerLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <AuthGuard>{children}</AuthGuard>;
+  return <AuthGuard fallback={<TrackerShell />}>{children}</AuthGuard>;
 }

@@ -1,0 +1,44 @@
+{
+  "website-home-mobile": {
+    "url": "http://localhost:3000/",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3000/",
+    "performanceRuns": [
+      95,
+      96,
+      98
+    ],
+    "performance": 96,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 773,
+    "lcpMs": 2459,
+    "tbtMs": 139,
+    "cls": 0,
+    "speedIndexMs": 773,
+    "ttfbMs": 7,
+    "lcpElement": "<h1 class=\"text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight\">"
+  },
+  "website-application-mobile": {
+    "url": "http://localhost:3000/application",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3000/application",
+    "performanceRuns": [
+      91,
+      96,
+      98
+    ],
+    "performance": 96,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 772,
+    "lcpMs": 2465,
+    "tbtMs": 143,
+    "cls": 0,
+    "speedIndexMs": 772,
+    "ttfbMs": 4,
+    "lcpElement": "<p class=\"mt-4 text-lg text-gray-600 max-w-xl mx-auto fade-in\">"
+  }
+}

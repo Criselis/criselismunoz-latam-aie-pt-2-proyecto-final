@@ -4,8 +4,8 @@
 
 | Ruta | Contenido | Estado |
 |---|---|---|
-| `uis/website` | Web corporativa pública (Next.js, puerto 3000, ruta `/`; marca y copy alineados con `BRIEFING.md`) | Esqueleto mínimo |
-| `uis/backoffice` | App interna de Nexova (Next.js, puerto 3001, layout propio y vista de entrada en `/`) | Activa |
+| `uis/website` | Web corporativa pública (Next.js + Tailwind, puerto 3000): landing en `/` y formulario del banco de talento en `/application` (migrados desde el backoffice) | Activa |
+| `uis/backoffice` | App interna de Nexova (Next.js, puerto 3001). `/` redirige a `/tracker`; `AuthGuard` envía a `/login` sin sesión | Activa |
 | `uis/talent-pipeline-tracker` | **Legacy.** Copia anterior al split; su `app/` es idéntica a la de `uis/backoffice` | No añadir código; candidata a eliminarse |
 | `services/backend` | API central FastAPI (`app/` con `routers/`, `crud/`, `schemas.py`, `models.py`) | Activa |
 | `packages/shared` | Código compartido entre servicios (p. ej. `incident_rules.py`, `incidents_analysis.py` y tipos) | Activa |
@@ -46,7 +46,7 @@ No crees árboles paralelos: un frontend nuevo va en `uis/<nombre>` y un servici
 **Infraestructura**
 - `docker-compose.yml`: el servicio `backend` (8000) y el servicio `uis` (website 3000 + backoffice 3001) comparten la red `nexova-network`, con bind mounts y recarga en caliente.
 - Dentro de Docker, los servicios se comunican **por nombre de servicio** (`http://backend:8000`), nunca por `localhost`. El navegador no resuelve ese nombre, por eso llama a `/backend-api` y el servidor de Next hace de proxy.
-- Variables en el `.env` de la raíz (plantilla: `.env.example`). `NEXT_PUBLIC_API_BASE` y `API_INTERNAL_URL` son obligatorias para el servicio `uis`. En el build de producción se pasan como `--build-arg`.
+- Variables en el `.env` de la raíz (plantilla: `.env.example`). `NEXT_PUBLIC_API_BASE` y `API_INTERNAL_URL` son obligatorias para el servicio `uis`. `NEXT_PUBLIC_WEBSITE_URL` y `NEXT_PUBLIC_BACKOFFICE_URL` son las URLs públicas con las que cada frontend enlaza al otro (si faltan, el enlace no se muestra). En el build de producción se pasan como `--build-arg`.
 
 ## Decisiones de arquitectura vigentes
 

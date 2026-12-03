@@ -40,6 +40,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [hasToken, setHasToken] = useState(false);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -51,23 +52,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Token is invalid or expired
       logoutUser();
       setUser(null);
+      setHasToken(false);
     }
   }, []);
 
-  // On mount, check if we have a token and fetch the profile
+  // On mount, a stored token is enough to render protected pages right away;
+  // the profile loads in parallel instead of blocking the first paint
+  // (the API still rejects requests made with an invalid token).
   useEffect(() => {
     const token = getToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
-    refreshProfile().finally(() => setLoading(false));
+    setHasToken(Boolean(token));
+    setLoading(false);
+    if (token) void refreshProfile();
   }, [refreshProfile]);
 
   const login = useCallback(
     async (data: LoginRequest) => {
       await loginUser(data);
+      setHasToken(true);
       // After login, fetch the profile
       try {
         const profile = await getProfile();
@@ -85,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (data: RegisterRequest) => {
       const profile = await registerUser(data);
+      setHasToken(true);
       setUser(profile);
     },
     []
@@ -93,6 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     logoutUser();
     setUser(null);
+    setHasToken(false);
     router.push("/login");
   }, [router]);
 
@@ -101,7 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         loading,
-        isAuthenticated: !!user,
+        isAuthenticated: !!user || hasToken,
         login,
         register,
         logout,

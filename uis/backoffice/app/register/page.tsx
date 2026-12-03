@@ -5,13 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
-
-const NexovaLogo = ({ className = "w-8 h-8" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <circle cx="16" cy="16" r="14" stroke="currentColor" strokeWidth="2" fill="none"/>
-    <path d="M10 22V10h4l4 8 4-8h4v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
+import { PublicSiteLink, NexovaLogo } from "@/lib/components";
 
 interface FieldErrors {
   [key: string]: string;
@@ -124,12 +118,7 @@ export default function RegisterPage() {
             <NexovaLogo />
             <span className="font-semibold tracking-tight">Nexova</span>
           </Link>
-          <Link
-            href="/"
-            className="text-sm font-medium text-gray-500 hover:text-indigo-700 transition-colors"
-          >
-            ← Sitio público
-          </Link>
+          <PublicSiteLink />
         </nav>
       </header>
 
@@ -236,7 +225,7 @@ export default function RegisterPage() {
               {/* Phone (optional) */}
               <div>
                 <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Teléfono <span className="text-gray-400 font-normal">(opcional)</span>
+                  Teléfono <span className="text-gray-500 font-normal">(opcional)</span>
                 </label>
                 <input
                   id="phone"
@@ -256,7 +245,7 @@ export default function RegisterPage() {
               {/* LinkedIn URL (optional) */}
               <div>
                 <label htmlFor="linkedin_url" className="block text-sm font-medium text-gray-700 mb-1.5">
-                  LinkedIn <span className="text-gray-400 font-normal">(opcional)</span>
+                  LinkedIn <span className="text-gray-500 font-normal">(opcional)</span>
                 </label>
                 <input
                   id="linkedin_url"

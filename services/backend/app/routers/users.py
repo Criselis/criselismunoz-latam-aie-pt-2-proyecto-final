@@ -8,12 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.auth import get_current_user, get_current_admin, hash_password
 from app.crud import users as crud_users
 from app.crud import profiles as crud_profiles
-from app.schemas import UserCreate, UserOut, UserUpdate
+from app.schemas import UserCreate, UserCreatedOut, UserListItem, UserOut, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=UserCreatedOut, status_code=status.HTTP_201_CREATED)
 async def create_user(body: UserCreate):
     """Register a new user. Also creates the linked profile."""
     # Check duplicate email
@@ -35,27 +35,21 @@ async def create_user(body: UserCreate):
         address=body.address,
     )
 
-    return UserOut(
+    # Public route: confirm the account without echoing the email back.
+    return UserCreatedOut(
         id=user["id"],
-        email=user["email"],
-        is_active=user["is_active"],
         role=user["role"],
+        is_active=user["is_active"],
         created_at=user["created_at"],
     )
 
 
-@router.get("", response_model=list[UserOut])
+@router.get("", response_model=list[UserListItem])
 async def list_users(_current_user: dict = Depends(get_current_user)):
     """List all users (protected)."""
     users = crud_users.get_all_users()
     return [
-        UserOut(
-            id=u["id"],
-            email=u["email"],
-            is_active=u["is_active"],
-            role=u["role"],
-            created_at=u["created_at"],
-        )
+        UserListItem(id=u["id"], email=u["email"], role=u["role"], is_active=u["is_active"])
         for u in users
     ]
 
@@ -117,7 +111,7 @@ async def update_user(
     )
 
 
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT, response_model=None)
 async def delete_user(
     user_id: str,
     current_user: dict = Depends(get_current_admin),

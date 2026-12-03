@@ -1,0 +1,44 @@
+{
+  "website-home-mobile": {
+    "url": "http://localhost:3000/",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3000/",
+    "performanceRuns": [
+      96,
+      96,
+      97
+    ],
+    "performance": 96,
+    "accessibility": 95,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 823,
+    "lcpMs": 2589,
+    "tbtMs": 138,
+    "cls": 0,
+    "speedIndexMs": 1006,
+    "ttfbMs": 9,
+    "lcpElement": "<a class=\"inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold …\" aria-label=\"Únete a nuestro banco de talento\" href=\"/application\">"
+  },
+  "website-application-mobile": {
+    "url": "http://localhost:3000/application",
+    "form": "mobile",
+    "finalUrl": "http://localhost:3000/application",
+    "performanceRuns": [
+      96,
+      97,
+      98
+    ],
+    "performance": 97,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcpMs": 781,
+    "lcpMs": 2569,
+    "tbtMs": 49,
+    "cls": 0,
+    "speedIndexMs": 781,
+    "ttfbMs": 4,
+    "lcpElement": "<p class=\"text-amber-800 text-sm sm:text-base\">"
+  }
+}

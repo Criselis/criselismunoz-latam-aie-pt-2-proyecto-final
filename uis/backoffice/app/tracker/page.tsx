@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { getRecords, createRecord } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
-import type { RecordOut, Filters, RecordCreate } from "@/lib/types";
+import type { RecordListItem, Filters, RecordCreate } from "@/lib/types";
 import {
   STATUS_LABELS, STAGE_LABELS, STATUS_COLORS, STAGE_COLORS,
   STATUS_VALUES, STAGE_VALUES,
@@ -13,11 +13,12 @@ import {
 import {
   Header, Spinner, SearchIcon, PlusIcon, CloseIcon,
 } from "@/lib/components";
+import { TrackerShell } from "./tracker-shell";
 
 function TrackerContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [records, setRecords] = useState<RecordOut[]>([]);
+  const [records, setRecords] = useState<RecordListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>({
@@ -511,17 +512,7 @@ function TrackerContent() {
 
 export default function TrackerPage() {
   return (
-    <Suspense fallback={
-      <div className="font-sans text-gray-800 antialiased bg-gray-50 min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <Spinner className="w-8 h-8 text-indigo-600 mx-auto" />
-            <p className="mt-4 text-sm text-gray-500">Cargando...</p>
-          </div>
-        </main>
-      </div>
-    }>
+    <Suspense fallback={<TrackerShell />}>
       <TrackerContent />
     </Suspense>
   );

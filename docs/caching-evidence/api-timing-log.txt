@@ -1,0 +1,6 @@
+GET /api/incidents/summary -> 200 | 36.2ms | cache=MISS
+GET /inventory/orders -> 200 | 577.9ms | cache=MISS
+GET /inventory/orders -> 200 | 48.1ms | cache=HIT
+GET /api/incidents/summary -> 200 | 35.2ms | cache=MISS
+GET /inventory/products -> 200 | 227.0ms | cache=MISS
+GET /inventory/products -> 200 | 31.2ms | cache=HIT

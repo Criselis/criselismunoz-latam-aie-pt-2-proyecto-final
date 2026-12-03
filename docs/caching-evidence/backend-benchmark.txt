@@ -1,0 +1,15 @@
+endpoint                                        rows | no cache p50     p95 |    cold     p50     p95  cache
+/health                                            1 |          0.3     0.5 |     0.7     0.3     0.6  -
+/auth/me                                           1 |         14.3    18.7 |    19.7    15.9    27.0  -
+/inventory/products                              240 |        145.4   188.2 |   136.2     8.4     9.9  HIT
+/inventory/products/20d40de0-2f5d-453b-ab2c-2      1 |         13.9    23.8 |    17.4    10.7    14.2  -
+/inventory/orders                               5488 |        437.1   529.7 |   440.3    13.1    21.8  HIT
+/inventory/orders?product_id=20d40de0-2f5d-45     22 |        114.7   230.6 |   102.2     8.8    10.7  HIT
+/api/incidents/summary                             1 |         18.8    32.8 |    16.5     8.2    10.1  HIT
+/api/incidents                                  2000 |         28.4    66.3 |    30.4    31.8    76.3  -
+/api/incidents?status=open                       643 |         22.1    51.2 |    20.1    26.0    55.2  -
+/api/incidents/4edb9d26-56eb-4ae6-a3db-f079f5      1 |         16.3    19.9 |    28.3    18.9    26.3  -
+/records                                         800 |         25.9    50.2 |    19.8    26.2    69.1  -
+/records/09b9059c-3c57-430a-a2e6-b141fac334e8      1 |         22.2    35.2 |    27.7    15.1    21.2  -
+
+rounds per endpoint and mode: 30; times are server-side ms (Server-Timing)

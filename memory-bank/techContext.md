@@ -55,6 +55,7 @@ No crees árboles paralelos: un frontend nuevo va en `uis/<nombre>` y un servici
 3. **Persistencia híbrida**: TinyDB para el dominio de selección, auth e incidencias; PostgreSQL (Supabase) para formación e inventario. Si se migra un dominio, se documenta aquí.
 4. **Reglas de negocio compartidas** en `packages/shared` (p. ej. las transiciones de estado de las incidencias), no duplicadas en cada capa.
 5. **Configuración solo por variables de entorno**: los `.env` nunca se versionan; se documentan en `.env.example`.
+6. **Caché de respuestas en memoria del proceso** (`services/backend/app/cache.py`): solo para lecturas caras e idénticas para todo el staff (catálogo, historial de pedidos y métricas de incidencias), con TTL e invalidación por prefijo en cada escritura. Nada por usuario en claves compartidas. Válida mientras la API sea un solo proceso uvicorn; con varios workers o réplicas, migrar a Redis con las mismas claves (ver `CACHING_REPORT.md`).
 
 ## Restricciones técnicas
 

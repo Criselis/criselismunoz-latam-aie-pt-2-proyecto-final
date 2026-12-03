@@ -6,6 +6,7 @@ All routes under /users.
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.auth import get_current_user, get_current_admin, hash_password
+from app.cache import INVENTORY_PREFIX, cache
 from app.crud import users as crud_users
 from app.crud import profiles as crud_profiles
 from app.schemas import UserCreate, UserCreatedOut, UserListItem, UserOut, UserUpdate
@@ -123,3 +124,4 @@ async def delete_user(
 
     # Also delete linked profile
     crud_profiles.delete_profile_by_user_id(user_id)
+    cache.invalidate(INVENTORY_PREFIX)  # order rows show the author's name

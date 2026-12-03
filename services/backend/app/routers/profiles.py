@@ -6,6 +6,7 @@ All routes under /profiles.
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.auth import get_current_user
+from app.cache import INVENTORY_PREFIX, cache
 from app.crud import profiles as crud_profiles
 from app.schemas import ProfileOut, ProfileUpdate
 
@@ -45,4 +46,6 @@ async def update_my_profile(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Perfil no encontrado",
         )
+    if body.name is not None:
+        cache.invalidate(INVENTORY_PREFIX)  # order rows show the author's name
     return _to_profile_out(updated)

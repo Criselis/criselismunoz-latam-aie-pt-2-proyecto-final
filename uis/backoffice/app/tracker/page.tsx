@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback, Suspense, type FormEvent } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
-import { getRecords, createRecord } from "@/lib/api";
+import { getRecords } from "@/lib/api";
 import { friendlyError } from "@/lib/errors";
-import type { RecordListItem, Filters, RecordCreate } from "@/lib/types";
+import type { RecordListItem, Filters } from "@/lib/types";
 import {
   STATUS_LABELS, STAGE_LABELS, STATUS_COLORS, STAGE_COLORS,
   STATUS_VALUES, STAGE_VALUES,
@@ -14,6 +15,12 @@ import {
   Header, Spinner, SearchIcon, PlusIcon, CloseIcon,
 } from "@/lib/components";
 import { TrackerShell } from "./tracker-shell";
+
+// The form is only needed after a click on "Nuevo candidato": keep it out of the
+// route's initial JS. ssr:false because it never renders on the first paint.
+const CreateCandidateModal = dynamic(() => import("./create-candidate-modal"), {
+  ssr: false,
+});
 
 function TrackerContent() {
   const searchParams = useSearchParams();
@@ -27,19 +34,6 @@ function TrackerContent() {
     search: searchParams.get("search") || "",
   });
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState<string | null>(null);
-
-  // Create form state
-  const [newCandidate, setNewCandidate] = useState<RecordCreate>({
-    full_name: "",
-    email: "",
-    phone: "",
-    position: "",
-    experience_years: 0,
-    linkedin_url: "",
-    cv_url: "",
-  });
 
   const fetchRecords = useCallback(async () => {
     setLoading(true);
@@ -87,30 +81,6 @@ function TrackerContent() {
   };
 
   const hasActiveFilters = filters.status || filters.stage || filters.search;
-
-  const handleCreateSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setCreating(true);
-    setCreateError(null);
-    try {
-      await createRecord(newCandidate);
-      setShowCreateModal(false);
-      setNewCandidate({
-        full_name: "",
-        email: "",
-        phone: "",
-        position: "",
-        experience_years: 0,
-        linkedin_url: "",
-        cv_url: "",
-      });
-      fetchRecords();
-    } catch (err) {
-      setCreateError(friendlyError(err, "Error al crear candidato"));
-    } finally {
-      setCreating(false);
-    }
-  };
 
   return (
     <div className="font-sans text-gray-800 antialiased bg-gray-50 min-h-screen flex flex-col">
@@ -354,157 +324,15 @@ function TrackerContent() {
         )}
       </main>
 
-      {/* Create Modal */}
+      {/* Create Modal: code loaded on demand (next/dynamic), see create-candidate-modal.tsx */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center">
-            <div className="fixed inset-0 bg-black/40 transition-opacity" onClick={() => setShowCreateModal(false)} />
-            <div className="relative bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 sm:p-8 text-left">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-gray-900">Nuevo candidato</h2>
-                <button
-                  onClick={() => setShowCreateModal(false)}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
-                  aria-label="Cerrar"
-                >
-                  <CloseIcon />
-                </button>
-              </div>
-
-              <form onSubmit={handleCreateSubmit} className="space-y-4">
-                <div>
-                  <label htmlFor="full_name" className="block text-sm font-medium text-gray-700 mb-1">
-                    Nombre completo <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="full_name"
-                    type="text"
-                    required
-                    value={newCandidate.full_name}
-                    onChange={(e) => setNewCandidate((prev) => ({ ...prev, full_name: e.target.value }))}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none"
-                    placeholder="María García López"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                      Email <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      required
-                      value={newCandidate.email}
-                      onChange={(e) => setNewCandidate((prev) => ({ ...prev, email: e.target.value }))}
-                      className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none"
-                      placeholder="maria@ejemplo.com"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
-                      Teléfono <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="phone"
-                      type="text"
-                      required
-                      value={newCandidate.phone}
-                      onChange={(e) => setNewCandidate((prev) => ({ ...prev, phone: e.target.value }))}
-                      className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none"
-                      placeholder="+34 612 345 678"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="position" className="block text-sm font-medium text-gray-700 mb-1">
-                    Puesto <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="position"
-                    type="text"
-                    required
-                    value={newCandidate.position}
-                    onChange={(e) => setNewCandidate((prev) => ({ ...prev, position: e.target.value }))}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none"
-                    placeholder="Ingeniero de Software Senior"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="experience_years" className="block text-sm font-medium text-gray-700 mb-1">
-                      Años de experiencia <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="experience_years"
-                      type="number"
-                      required
-                      min={0}
-                      max={50}
-                      value={newCandidate.experience_years}
-                      onChange={(e) => setNewCandidate((prev) => ({ ...prev, experience_years: Number(e.target.value) }))}
-                      className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="linkedin_url" className="block text-sm font-medium text-gray-700 mb-1">
-                      LinkedIn
-                    </label>
-                    <input
-                      id="linkedin_url"
-                      type="url"
-                      value={newCandidate.linkedin_url || ""}
-                      onChange={(e) => setNewCandidate((prev) => ({ ...prev, linkedin_url: e.target.value }))}
-                      className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none"
-                      placeholder="https://linkedin.com/in/maria"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="cv_url" className="block text-sm font-medium text-gray-700 mb-1">
-                    URL del CV
-                  </label>
-                  <input
-                    id="cv_url"
-                    type="url"
-                    value={newCandidate.cv_url || ""}
-                    onChange={(e) => setNewCandidate((prev) => ({ ...prev, cv_url: e.target.value }))}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 outline-none"
-                    placeholder="https://drive.google.com/..."
-                  />
-                </div>
-
-                {createError && (
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                    <p className="text-sm text-red-700">{createError}</p>
-                  </div>
-                )}
-
-                <div className="flex gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowCreateModal(false)}
-                    className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={creating}
-                    className="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
-                  >
-                    {creating && <Spinner className="w-4 h-4" />}
-                    {creating ? "Creando..." : "Crear candidato"}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
+        <CreateCandidateModal
+          onClose={() => setShowCreateModal(false)}
+          onCreated={() => {
+            setShowCreateModal(false);
+            fetchRecords();
+          }}
+        />
       )}
     </div>
   );

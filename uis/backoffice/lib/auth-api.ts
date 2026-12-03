@@ -135,10 +135,16 @@ export async function loginUser(data: LoginRequest): Promise<LoginResponse> {
  * Then automatically login and store token.
  */
 export async function registerUser(data: RegisterRequest): Promise<UserProfile> {
-  // First create the user
-  const user = await request<UserProfile>("/users", {
+  // POST /users only accepts these fields (unknown ones are rejected with 400).
+  // linkedin_url is collected by the form but has no column in the profile yet.
+  await request<{ id: string }>("/users", {
     method: "POST",
-    body: JSON.stringify(data),
+    body: JSON.stringify({
+      email: data.email,
+      password: data.password,
+      full_name: data.full_name,
+      phone: data.phone,
+    }),
   });
 
   // Then login to get the token
@@ -151,7 +157,8 @@ export async function registerUser(data: RegisterRequest): Promise<UserProfile> 
     setToken(loginRes.access_token);
   }
 
-  return user;
+  // The registration response does not echo personal data: read it from /auth/me.
+  return getProfile();
 }
 
 /**

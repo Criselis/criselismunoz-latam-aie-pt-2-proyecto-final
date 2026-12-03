@@ -16,6 +16,12 @@ export interface RecordOut {
   updated_at: string;
 }
 
+/** GET /records — the slim list item (see RecordListItem in the API). */
+export type RecordListItem = Pick<
+  RecordOut,
+  "id" | "full_name" | "email" | "position" | "experience_years" | "status" | "stage" | "notes_count"
+>;
+
 export interface NoteOut {
   id: string;
   content: string;
@@ -267,7 +273,6 @@ export interface InboundOrderOut {
   product_id: string;
   quantity: number;
   created_at: string;
-  user_uuid: string;
   notes: string | null;
 }
 
@@ -284,7 +289,6 @@ export interface OutboundOrderOut {
   quantity: number;
   reason: string | null;
   created_at: string;
-  user_uuid: string;
   notes: string | null;
 }
 
@@ -296,6 +300,7 @@ export interface OrderOut {
   quantity: number;
   reason: string | null;
   created_at: string;
-  user_uuid: string;
+  /** Display name of the author (the API no longer exposes the internal user id). */
+  created_by: string;
   notes: string | null;
 }

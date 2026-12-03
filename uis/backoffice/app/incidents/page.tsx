@@ -440,6 +440,7 @@ export default function IncidentsPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{INCIDENT_BRANCH_LABELS[incident.branch]}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <select
+                          aria-label={`Estado de la incidencia: ${incident.title}`}
                           value={incident.status}
                           disabled={updatingId === incident.id}
                           onChange={(event) => handleStatusChange(incident.id, event.target.value as IncidentStatusValue)}

@@ -37,3 +37,6 @@ audit/*/*.json
 audit/steps/*/*.html
 audit/steps/*/*.json
 !audit/steps/*/summary.json
+audit/*/*/*.html
+audit/*/*/*.json
+!audit/*/*/summary.json

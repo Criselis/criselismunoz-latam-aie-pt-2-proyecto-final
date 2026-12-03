@@ -9,7 +9,7 @@
 // Each page is measured RUNS times; the run with the median Performance score
 // is kept, so before/after comparisons are not driven by a single noisy run.
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import lighthouse from "lighthouse";
@@ -32,6 +32,9 @@ const TARGETS = [
   { id: "backoffice-tracker-desktop", url: `${BACKOFFICE_URL}/tracker`, form: "desktop", auth: true },
   { id: "backoffice-tracker-mobile", url: `${BACKOFFICE_URL}/tracker`, form: "mobile", auth: true },
   { id: "backoffice-products-desktop", url: `${BACKOFFICE_URL}/backoffice/inventory/products`, form: "desktop", auth: true },
+  // Added after the first A/B run (see AUDIT.md §6): views with deterministic accessibility issues.
+  { id: "backoffice-incidents-mobile", url: `${BACKOFFICE_URL}/incidents`, form: "mobile", auth: true },
+  { id: "backoffice-register-mobile", url: `${BACKOFFICE_URL}/register`, form: "mobile" },
 ];
 
 const SAMPLE_CANDIDATES = [
@@ -110,8 +113,13 @@ async function main() {
   const port = Number(new URL(browser.wsEndpoint()).port);
   const results = {};
   // ONLY=website-home-mobile,backoffice-tracker-mobile re-measures just those pages after a fix.
+  // EXTRA='[{"id":"...","path":"/login","app":"backoffice","form":"mobile","auth":false}]' adds pages.
+  const extra = JSON.parse(process.env.EXTRA ?? "[]").map((t) => ({
+    ...t,
+    url: `${t.app === "website" ? WEBSITE_URL : BACKOFFICE_URL}${t.path}`,
+  }));
   const only = process.env.ONLY?.split(",").map((id) => id.trim());
-  const targets = only ? TARGETS.filter((t) => only.includes(t.id)) : TARGETS;
+  const targets = only ? TARGETS.filter((t) => only.includes(t.id)) : [...TARGETS.filter(() => !extra.length), ...extra];
 
   for (const target of targets) {
     const runs = [];
@@ -151,7 +159,10 @@ async function main() {
   }
 
   await browser.close();
-  await writeFile(path.join(outDir, "summary.json"), JSON.stringify(results, null, 2) + "\n");
+  // Merge with an existing summary so partial re-runs (ONLY=...) keep the other pages.
+  const summaryPath = path.join(outDir, "summary.json");
+  const previous = await readFile(summaryPath, "utf8").then(JSON.parse).catch(() => ({}));
+  await writeFile(summaryPath, JSON.stringify({ ...previous, ...results }, null, 2) + "\n");
   console.log(`\nSaved reports and summary.json in ${outDir}`);
 }
 

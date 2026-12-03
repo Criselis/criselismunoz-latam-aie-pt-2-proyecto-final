@@ -1,0 +1,2234 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://nexova.example/telemetry/event-schemas.json",
+  "title": "Nexova telemetry event",
+  "description": "Event Envelope de Nexova. Cada evento valida el sobre y, según event_type, su lista blanca de properties. Plan: docs/telemetry/telemetry-plan.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "timestamp",
+    "sessionId",
+    "userId",
+    "event_type",
+    "schemaVersion",
+    "requestId",
+    "source",
+    "environment",
+    "properties"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 único del evento. Permite deduplicar reintentos."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "description": "Momento del hecho en ISO 8601, siempre en UTC (`Z`)."
+    },
+    "sessionId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Sesión del backoffice (cabecera `X-Session-Id`). `null` en procesos sin sesión."
+    },
+    "userId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^u_[a-f0-9]{16}$",
+      "description": "Seudónimo del usuario: `u_` + HMAC-SHA256(user_uuid, TELEMETRY_HASH_KEY) truncado. `null` antes del login."
+    },
+    "event_type": {
+      "type": "string",
+      "pattern": "^[a-z]+(_[a-z]+)+$",
+      "description": "Taxonomía `entidad_acción` en snake_case.",
+      "enum": [
+        "inbound_order_created",
+        "outbound_order_created",
+        "stock_threshold_triggered",
+        "direct_stock_edit_rejected",
+        "kit_cost_variance_detected",
+        "outbound_order_rejected",
+        "inventory_order_validation_failed",
+        "product_stock_depleted",
+        "product_created",
+        "candidate_record_created",
+        "candidate_stage_changed",
+        "incident_created",
+        "incident_status_changed",
+        "incidents_analysis_completed",
+        "report_exported",
+        "login_succeeded",
+        "login_failed",
+        "session_expired",
+        "password_reset_requested",
+        "password_reset_attempted",
+        "api_latency_recorded",
+        "page_load_recorded",
+        "frontend_error_captured",
+        "api_request_failed",
+        "page_viewed",
+        "form_abandoned"
+      ]
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Versión semántica del esquema del evento."
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Correlación frontend–backend–logs (cabecera `X-Request-Id`)."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "backoffice",
+        "api"
+      ],
+      "description": "Quién emite el evento."
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "development",
+        "staging",
+        "production"
+      ],
+      "description": "Entorno."
+    },
+    "properties": {
+      "type": "object",
+      "description": "Carga específica del evento (lista blanca por evento)."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "inbound_order_created"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/inbound_order_created"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "outbound_order_created"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/outbound_order_created"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "stock_threshold_triggered"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/stock_threshold_triggered"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "direct_stock_edit_rejected"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/direct_stock_edit_rejected"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "kit_cost_variance_detected"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/kit_cost_variance_detected"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "outbound_order_rejected"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/outbound_order_rejected"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "inventory_order_validation_failed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/inventory_order_validation_failed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "product_stock_depleted"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/product_stock_depleted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "product_created"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/product_created"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "candidate_record_created"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/candidate_record_created"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "candidate_stage_changed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/candidate_stage_changed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "incident_created"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/incident_created"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "incident_status_changed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/incident_status_changed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "incidents_analysis_completed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/incidents_analysis_completed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "report_exported"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/report_exported"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "login_succeeded"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/login_succeeded"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "login_failed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/login_failed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "session_expired"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/session_expired"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "password_reset_requested"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/password_reset_requested"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "password_reset_attempted"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/password_reset_attempted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "api_latency_recorded"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/api_latency_recorded"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "page_load_recorded"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/page_load_recorded"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "frontend_error_captured"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/frontend_error_captured"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "api_request_failed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/api_request_failed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "page_viewed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/page_viewed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "form_abandoned"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "$ref": "#/definitions/form_abandoned"
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "inbound_order_created": {
+      "title": "inbound_order_created",
+      "description": "Llega un lote nuevo de material (formación o incorporación) desde un proveedor.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "office",
+        "product_id",
+        "product_category",
+        "programme_id",
+        "quantity",
+        "currency",
+        "order_id",
+        "supplier_id",
+        "unit_cost",
+        "total_cost",
+        "stock_after"
+      ],
+      "properties": {
+        "office": {
+          "type": "string",
+          "enum": [
+            "valencia",
+            "miami"
+          ],
+          "description": "Oficina que registra la operación. Determina currency."
+        },
+        "product_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id del ítem de material (Product)."
+        },
+        "product_category": {
+          "type": "string",
+          "enum": [
+            "training_kit",
+            "certification",
+            "onboarding_equipment"
+          ],
+          "description": "Categoría del ítem."
+        },
+        "programme_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "description": "Slug del programa (ventas-b2b, liderazgo-basico…)."
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unidades de la orden."
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "EUR",
+            "USD"
+          ],
+          "description": "Moneda de la oficina (EUR Valencia, USD Miami). Nunca se convierte."
+        },
+        "order_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id de la orden de entrada."
+        },
+        "supplier_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{2,64}$",
+          "description": "Slug del proveedor (imprenta, e-learning, hardware). Nunca su razón social con datos de contacto."
+        },
+        "unit_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Coste unitario en currency."
+        },
+        "total_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "unit_cost × quantity, en currency."
+        },
+        "stock_after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Stock del ítem tras la entrada."
+        }
+      },
+      "x-category": "inventory",
+      "x-mandatory": true,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "outbound_order_created": {
+      "title": "outbound_order_created",
+      "description": "Se entrega un kit o certificado a un cliente, candidato, consultor o agente de soporte.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "office",
+        "product_id",
+        "product_category",
+        "programme_id",
+        "quantity",
+        "currency",
+        "order_id",
+        "recipient_type",
+        "stock_after"
+      ],
+      "properties": {
+        "office": {
+          "type": "string",
+          "enum": [
+            "valencia",
+            "miami"
+          ],
+          "description": "Oficina que registra la operación. Determina currency."
+        },
+        "product_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id del ítem de material (Product)."
+        },
+        "product_category": {
+          "type": "string",
+          "enum": [
+            "training_kit",
+            "certification",
+            "onboarding_equipment"
+          ],
+          "description": "Categoría del ítem."
+        },
+        "programme_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "description": "Slug del programa (ventas-b2b, liderazgo-basico…)."
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unidades de la orden."
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "EUR",
+            "USD"
+          ],
+          "description": "Moneda de la oficina (EUR Valencia, USD Miami). Nunca se convierte."
+        },
+        "order_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id de la orden de salida."
+        },
+        "recipient_type": {
+          "type": "string",
+          "enum": [
+            "client",
+            "candidate",
+            "consultant",
+            "support_agent"
+          ],
+          "description": "Tipo de destinatario. Nunca su nombre ni su id personal."
+        },
+        "stock_after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Stock del ítem tras la salida."
+        }
+      },
+      "x-category": "inventory",
+      "x-mandatory": true,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "stock_threshold_triggered": {
+      "title": "stock_threshold_triggered",
+      "description": "El stock de un ítem cruza hacia abajo su mínimo configurado (min_stock).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "office",
+        "product_id",
+        "product_category",
+        "programme_id",
+        "quantity",
+        "currency",
+        "stock_before",
+        "stock_after",
+        "min_stock",
+        "trigger_order_id"
+      ],
+      "properties": {
+        "office": {
+          "type": "string",
+          "enum": [
+            "valencia",
+            "miami"
+          ],
+          "description": "Oficina que registra la operación. Determina currency."
+        },
+        "product_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id del ítem de material (Product)."
+        },
+        "product_category": {
+          "type": "string",
+          "enum": [
+            "training_kit",
+            "certification",
+            "onboarding_equipment"
+          ],
+          "description": "Categoría del ítem."
+        },
+        "programme_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "description": "Slug del programa (ventas-b2b, liderazgo-basico…)."
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unidades de la orden de salida que provocó el cruce."
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "EUR",
+            "USD"
+          ],
+          "description": "Moneda de la oficina (EUR Valencia, USD Miami). Nunca se convierte."
+        },
+        "stock_before": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Stock antes de la orden."
+        },
+        "stock_after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Stock después de la orden."
+        },
+        "min_stock": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Umbral mínimo configurado para el ítem."
+        },
+        "trigger_order_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Orden de salida que provocó el cruce."
+        }
+      },
+      "x-category": "inventory",
+      "x-mandatory": true,
+      "x-delivery": "stream",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "direct_stock_edit_rejected": {
+      "title": "direct_stock_edit_rejected",
+      "description": "Un usuario intenta fijar el stock directamente (fuera de una orden) y la API lo rechaza.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "office",
+        "product_id",
+        "product_category",
+        "programme_id",
+        "quantity",
+        "currency",
+        "attempted_field",
+        "http_method",
+        "endpoint",
+        "rejection_status"
+      ],
+      "properties": {
+        "office": {
+          "type": "string",
+          "enum": [
+            "valencia",
+            "miami"
+          ],
+          "description": "Oficina que registra la operación. Determina currency."
+        },
+        "product_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "Id del ítem de material (Product). null si el intento ocurre al crear el producto."
+        },
+        "product_category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "training_kit",
+            "certification",
+            "onboarding_equipment",
+            null
+          ],
+          "description": "Categoría del ítem."
+        },
+        "programme_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "description": "Slug del programa (ventas-b2b, liderazgo-basico…)."
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Valor de stock que se intentó fijar (0 si no era numérico)."
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "EUR",
+            "USD"
+          ],
+          "description": "Moneda de la oficina (EUR Valencia, USD Miami). Nunca se convierte."
+        },
+        "attempted_field": {
+          "type": "string",
+          "enum": [
+            "current_stock",
+            "stock",
+            "quantity_on_hand"
+          ],
+          "description": "Campo de stock que llegó en el cuerpo."
+        },
+        "http_method": {
+          "type": "string",
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "description": "Método HTTP del intento."
+        },
+        "endpoint": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_\\-/\\[\\]{}]*$",
+          "maxLength": 120,
+          "description": "Ruta plantilla (/inventory/products/{id}), nunca la URL con ids."
+        },
+        "rejection_status": {
+          "type": "integer",
+          "enum": [
+            400,
+            409
+          ],
+          "description": "Código HTTP devuelto."
+        }
+      },
+      "x-category": "inventory",
+      "x-mandatory": true,
+      "x-delivery": "stream",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "kit_cost_variance_detected": {
+      "title": "kit_cost_variance_detected",
+      "description": "El coste unitario de una orden de entrada se desvía más del umbral (10 %) respecto al histórico del mismo material y proveedor.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "office",
+        "product_id",
+        "product_category",
+        "programme_id",
+        "quantity",
+        "currency",
+        "order_id",
+        "supplier_id",
+        "unit_cost",
+        "baseline_unit_cost",
+        "variance_pct",
+        "threshold_pct",
+        "baseline_sample_size"
+      ],
+      "properties": {
+        "office": {
+          "type": "string",
+          "enum": [
+            "valencia",
+            "miami"
+          ],
+          "description": "Oficina que registra la operación. Determina currency."
+        },
+        "product_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id del ítem de material (Product)."
+        },
+        "product_category": {
+          "type": "string",
+          "enum": [
+            "training_kit",
+            "certification",
+            "onboarding_equipment"
+          ],
+          "description": "Categoría del ítem."
+        },
+        "programme_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "description": "Slug del programa (ventas-b2b, liderazgo-basico…)."
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unidades de la orden."
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "EUR",
+            "USD"
+          ],
+          "description": "Moneda de la oficina (EUR Valencia, USD Miami). Nunca se convierte."
+        },
+        "order_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Orden de entrada que disparó la alerta."
+        },
+        "supplier_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{2,64}$",
+          "description": "Slug del proveedor."
+        },
+        "unit_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Coste unitario de esta orden."
+        },
+        "baseline_unit_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Media de las últimas entradas comparables."
+        },
+        "variance_pct": {
+          "type": "number",
+          "description": "(unit_cost − baseline) / baseline × 100. Positivo = subida."
+        },
+        "threshold_pct": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Umbral aplicado (10 por defecto)."
+        },
+        "baseline_sample_size": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 5,
+          "description": "Órdenes usadas para la media."
+        }
+      },
+      "x-category": "inventory",
+      "x-mandatory": true,
+      "x-delivery": "stream",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "outbound_order_rejected": {
+      "title": "outbound_order_rejected",
+      "description": "La API rechaza una salida por falta de stock, producto inactivo o inexistente.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "office",
+        "product_id",
+        "product_category",
+        "programme_id",
+        "quantity",
+        "currency",
+        "available_stock",
+        "reason"
+      ],
+      "properties": {
+        "office": {
+          "type": "string",
+          "enum": [
+            "valencia",
+            "miami"
+          ],
+          "description": "Oficina que intentó la entrega."
+        },
+        "product_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Ítem solicitado."
+        },
+        "product_category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "training_kit",
+            "certification",
+            "onboarding_equipment",
+            null
+          ],
+          "description": "null si el producto no existe."
+        },
+        "programme_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "description": "null si el producto no existe."
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Unidades solicitadas."
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "EUR",
+            "USD"
+          ],
+          "description": "Moneda de la oficina."
+        },
+        "available_stock": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Stock disponible en el momento del rechazo."
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "insufficient_stock",
+            "product_inactive",
+            "product_not_found"
+          ],
+          "description": "Motivo del rechazo."
+        }
+      },
+      "x-category": "inventory",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "inventory_order_validation_failed": {
+      "title": "inventory_order_validation_failed",
+      "description": "Una orden de entrada o salida no supera la validación de esquema (400).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_direction",
+        "office",
+        "product_id",
+        "failed_fields",
+        "error_types"
+      ],
+      "properties": {
+        "order_direction": {
+          "type": "string",
+          "enum": [
+            "inbound",
+            "outbound"
+          ],
+          "description": "Tipo de orden."
+        },
+        "office": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "valencia",
+            "miami",
+            null
+          ],
+          "description": "null si el propio campo es el que falló."
+        },
+        "product_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "description": "null si falta o no es un UUID válido."
+        },
+        "failed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "product_id",
+              "quantity",
+              "office",
+              "unit_cost",
+              "supplier_id",
+              "recipient_type",
+              "reason",
+              "notes",
+              "unknown_field"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Campos que fallaron. Solo nombres, nunca valores."
+        },
+        "error_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "uniqueItems": true,
+          "description": "Tipos de error de Pydantic (missing, greater_than, extra_forbidden…)."
+        }
+      },
+      "x-category": "inventory",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "product_stock_depleted": {
+      "title": "product_stock_depleted",
+      "description": "Una salida deja el stock de un ítem exactamente en 0.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "office",
+        "product_id",
+        "product_category",
+        "programme_id",
+        "quantity",
+        "currency",
+        "trigger_order_id"
+      ],
+      "properties": {
+        "office": {
+          "type": "string",
+          "enum": [
+            "valencia",
+            "miami"
+          ],
+          "description": "Oficina que registra la operación. Determina currency."
+        },
+        "product_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id del ítem de material (Product)."
+        },
+        "product_category": {
+          "type": "string",
+          "enum": [
+            "training_kit",
+            "certification",
+            "onboarding_equipment"
+          ],
+          "description": "Categoría del ítem."
+        },
+        "programme_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "description": "Slug del programa (ventas-b2b, liderazgo-basico…)."
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unidades de la salida que agotó el stock."
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "EUR",
+            "USD"
+          ],
+          "description": "Moneda de la oficina (EUR Valencia, USD Miami). Nunca se convierte."
+        },
+        "trigger_order_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Orden de salida que agotó el stock."
+        }
+      },
+      "x-category": "inventory",
+      "x-mandatory": false,
+      "x-delivery": "stream",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "product_created": {
+      "title": "product_created",
+      "description": "Se da de alta un ítem de material nuevo en el catálogo.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_id",
+        "product_category",
+        "programme_id",
+        "min_stock",
+        "is_active"
+      ],
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id del ítem creado."
+        },
+        "product_category": {
+          "type": "string",
+          "enum": [
+            "training_kit",
+            "certification",
+            "onboarding_equipment"
+          ],
+          "description": "Categoría."
+        },
+        "programme_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "description": "Programa."
+        },
+        "min_stock": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Umbral mínimo configurado al crearlo."
+        },
+        "is_active": {
+          "type": "boolean",
+          "description": "Si nace activo."
+        }
+      },
+      "x-category": "inventory",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "candidate_record_created": {
+      "title": "candidate_record_created",
+      "description": "Se registra un candidato nuevo en el pipeline.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "experience_band",
+        "initial_stage"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id interno del registro (seudónimo, no identifica sin acceso a la BD)."
+        },
+        "experience_band": {
+          "type": "string",
+          "enum": [
+            "0-2",
+            "3-5",
+            "6-10",
+            "11+"
+          ],
+          "description": "Años de experiencia en tramo, no exactos."
+        },
+        "initial_stage": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "review",
+            "personal_interview",
+            "technical_interview",
+            "offer_presented"
+          ],
+          "description": "Etapa inicial."
+        }
+      },
+      "x-category": "business",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "candidate_stage_changed": {
+      "title": "candidate_stage_changed",
+      "description": "Un candidato cambia de etapa o de estado en el pipeline.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "from_stage",
+        "to_stage",
+        "from_status",
+        "to_status",
+        "days_in_previous_stage"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id interno del registro."
+        },
+        "from_stage": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "review",
+            "personal_interview",
+            "technical_interview",
+            "offer_presented"
+          ],
+          "description": "Etapa anterior."
+        },
+        "to_stage": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "review",
+            "personal_interview",
+            "technical_interview",
+            "offer_presented"
+          ],
+          "description": "Etapa nueva."
+        },
+        "from_status": {
+          "type": "string",
+          "enum": [
+            "received",
+            "in_progress",
+            "selected",
+            "discarded"
+          ],
+          "description": "Estado anterior."
+        },
+        "to_status": {
+          "type": "string",
+          "enum": [
+            "received",
+            "in_progress",
+            "selected",
+            "discarded"
+          ],
+          "description": "Estado nuevo."
+        },
+        "days_in_previous_stage": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Días desde el último cambio (updated_at)."
+        }
+      },
+      "x-category": "business",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "incident_created": {
+      "title": "incident_created",
+      "description": "Se registra una incidencia nueva.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incident_id",
+        "category",
+        "origin",
+        "branch"
+      ],
+      "properties": {
+        "incident_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id de la incidencia."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "recruitment_operations",
+            "corporate_training",
+            "customer_support",
+            "sales_business_development",
+            "marketing_communications",
+            "human_resources",
+            "technology_infrastructure",
+            "executive_management"
+          ],
+          "description": "Categoría."
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "customer",
+            "branch",
+            "internal"
+          ],
+          "description": "Origen."
+        },
+        "branch": {
+          "type": "string",
+          "enum": [
+            "central",
+            "valencia",
+            "miami"
+          ],
+          "description": "Sede de la incidencia (incluye central, que no es una oficina de inventario)."
+        }
+      },
+      "x-category": "business",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "incident_status_changed": {
+      "title": "incident_status_changed",
+      "description": "Una incidencia transiciona de estado.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incident_id",
+        "category",
+        "branch",
+        "from_status",
+        "to_status",
+        "hours_since_created"
+      ],
+      "properties": {
+        "incident_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Id de la incidencia."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "recruitment_operations",
+            "corporate_training",
+            "customer_support",
+            "sales_business_development",
+            "marketing_communications",
+            "human_resources",
+            "technology_infrastructure",
+            "executive_management"
+          ],
+          "description": "Categoría."
+        },
+        "branch": {
+          "type": "string",
+          "enum": [
+            "central",
+            "valencia",
+            "miami"
+          ],
+          "description": "Sede."
+        },
+        "from_status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "in_progress",
+            "resolved",
+            "discarded"
+          ],
+          "description": "Estado anterior."
+        },
+        "to_status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "in_progress",
+            "resolved",
+            "discarded"
+          ],
+          "description": "Estado nuevo."
+        },
+        "hours_since_created": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Horas desde created_at."
+        }
+      },
+      "x-category": "business",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "incidents_analysis_completed": {
+      "title": "incidents_analysis_completed",
+      "description": "Termina un análisis de CSV de tickets en POST /api/incidents/analyze (con éxito o rechazado).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "rows_total",
+        "rows_valid",
+        "rows_invalid",
+        "file_size_kb",
+        "duration_ms"
+      ],
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "success",
+            "rejected"
+          ],
+          "description": "Resultado."
+        },
+        "rows_total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Filas leídas."
+        },
+        "rows_valid": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Filas válidas."
+        },
+        "rows_invalid": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Filas inválidas."
+        },
+        "file_size_kb": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Tamaño del CSV."
+        },
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Tiempo de procesamiento."
+        }
+      },
+      "x-category": "business",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "report_exported": {
+      "title": "report_exported",
+      "description": "Se descarga un informe (hoy: CSV del último análisis de incidencias).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_type",
+        "rows_exported"
+      ],
+      "properties": {
+        "report_type": {
+          "type": "string",
+          "enum": [
+            "incidents_analysis_csv"
+          ],
+          "description": "Informe descargado."
+        },
+        "rows_exported": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Filas del fichero."
+        }
+      },
+      "x-category": "business",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "login_succeeded": {
+      "title": "login_succeeded",
+      "description": "Un usuario inicia sesión con éxito.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "ui_locale"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "password"
+          ],
+          "description": "Método de autenticación."
+        },
+        "ui_locale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "es",
+            "en",
+            null
+          ],
+          "description": "Idioma de la interfaz (dimensión independiente de la oficina)."
+        }
+      },
+      "x-category": "authentication",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "login_failed": {
+      "title": "login_failed",
+      "description": "Un intento de login falla.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "target_account_hash",
+        "ui_locale"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "unknown_account",
+            "wrong_password",
+            "inactive_account"
+          ],
+          "description": "Motivo interno (la respuesta HTTP sigue siendo genérica para no revelar si la cuenta existe)."
+        },
+        "target_account_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{16}$",
+          "description": "HMAC-SHA256 truncado del email normalizado. Permite contar intentos por cuenta sin guardar el email."
+        },
+        "ui_locale": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "es",
+            "en",
+            null
+          ],
+          "description": "Idioma de la interfaz."
+        }
+      },
+      "x-category": "authentication",
+      "x-mandatory": false,
+      "x-delivery": "stream",
+      "x-schema-version": "1.0.0",
+      "x-pii": [
+        "target_account_hash"
+      ]
+    },
+    "session_expired": {
+      "title": "session_expired",
+      "description": "El backoffice recibe un 401 en una sesión que estaba abierta y fuerza el logout.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route_template",
+        "session_age_min",
+        "had_unsaved_form"
+      ],
+      "properties": {
+        "route_template": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_\\-/\\[\\]{}]*$",
+          "maxLength": 120,
+          "description": "Pantalla donde caducó (plantilla, sin ids)."
+        },
+        "session_age_min": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minutos desde el login."
+        },
+        "had_unsaved_form": {
+          "type": "boolean",
+          "description": "Si había un formulario abierto con cambios (trabajo perdido)."
+        }
+      },
+      "x-category": "authentication",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "password_reset_requested": {
+      "title": "password_reset_requested",
+      "description": "Alguien solicita restablecer la contraseña.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_exists",
+        "email_sent"
+      ],
+      "properties": {
+        "account_exists": {
+          "type": "boolean",
+          "description": "Uso interno; la respuesta al usuario no lo revela."
+        },
+        "email_sent": {
+          "type": "boolean",
+          "description": "Si el proveedor de email aceptó el envío."
+        }
+      },
+      "x-category": "authentication",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "password_reset_attempted": {
+      "title": "password_reset_attempted",
+      "description": "Se usa un enlace de restablecimiento (con éxito o no).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "minutes_since_request"
+      ],
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "success",
+            "token_invalid",
+            "token_expired",
+            "token_used",
+            "weak_password"
+          ],
+          "description": "Resultado."
+        },
+        "minutes_since_request": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Minutos desde la solicitud; null si el token no es válido."
+        }
+      },
+      "x-category": "authentication",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "api_latency_recorded": {
+      "title": "api_latency_recorded",
+      "description": "Duración de una petición a la API (muestreada).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "http_method",
+        "route_template",
+        "status_code",
+        "duration_ms",
+        "cache_status",
+        "sample_rate"
+      ],
+      "properties": {
+        "http_method": {
+          "type": "string",
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "description": "Método."
+        },
+        "route_template": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_\\-/\\[\\]{}]*$",
+          "maxLength": 120,
+          "description": "Ruta plantilla (/records/{record_id})."
+        },
+        "status_code": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599,
+          "description": "Código HTTP."
+        },
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Duración en el servidor."
+        },
+        "cache_status": {
+          "type": "string",
+          "enum": [
+            "HIT",
+            "MISS",
+            "none"
+          ],
+          "description": "Valor de X-Cache (none si el endpoint no se cachea)."
+        },
+        "sample_rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Fracción muestreada (para reescalar conteos)."
+        }
+      },
+      "x-category": "performance",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "page_load_recorded": {
+      "title": "page_load_recorded",
+      "description": "Métricas Web Vitals de la carga de una pantalla del backoffice.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route_template",
+        "lcp_ms",
+        "inp_ms",
+        "cls",
+        "ttfb_ms",
+        "navigation_type"
+      ],
+      "properties": {
+        "route_template": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_\\-/\\[\\]{}]*$",
+          "maxLength": 120,
+          "description": "Pantalla."
+        },
+        "lcp_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Largest Contentful Paint."
+        },
+        "inp_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Interaction to Next Paint."
+        },
+        "cls": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Cumulative Layout Shift."
+        },
+        "ttfb_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Time To First Byte."
+        },
+        "navigation_type": {
+          "type": "string",
+          "enum": [
+            "navigate",
+            "reload",
+            "back_forward",
+            "prerender"
+          ],
+          "description": "Tipo de navegación."
+        }
+      },
+      "x-category": "performance",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "frontend_error_captured": {
+      "title": "frontend_error_captured",
+      "description": "Error de JavaScript no capturado, promesa rechazada sin manejar o error de render de React.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route_template",
+        "error_kind",
+        "message_sanitized",
+        "fingerprint",
+        "app_version"
+      ],
+      "properties": {
+        "route_template": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_\\-/\\[\\]{}]*$",
+          "maxLength": 120,
+          "description": "Pantalla."
+        },
+        "error_kind": {
+          "type": "string",
+          "enum": [
+            "uncaught_error",
+            "unhandled_rejection",
+            "render_error"
+          ],
+          "description": "Origen del error."
+        },
+        "message_sanitized": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Mensaje saneado (sin emails, números largos ni query strings). Ver §6."
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{16}$",
+          "description": "Hash del mensaje saneado + primer frame del stack, para agrupar."
+        },
+        "app_version": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Versión del build (commit corto)."
+        }
+      },
+      "x-category": "errors",
+      "x-mandatory": false,
+      "x-delivery": "stream",
+      "x-schema-version": "1.0.0",
+      "x-pii": [
+        "message_sanitized"
+      ]
+    },
+    "api_request_failed": {
+      "title": "api_request_failed",
+      "description": "La API responde con un 5xx.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "http_method",
+        "route_template",
+        "status_code",
+        "error_class",
+        "duration_ms"
+      ],
+      "properties": {
+        "http_method": {
+          "type": "string",
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "description": "Método."
+        },
+        "route_template": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_\\-/\\[\\]{}]*$",
+          "maxLength": 120,
+          "description": "Ruta plantilla."
+        },
+        "status_code": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 599,
+          "description": "Código HTTP."
+        },
+        "error_class": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Clase de la excepción (OperationalError…). Nunca el mensaje completo."
+        },
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Duración hasta el fallo."
+        }
+      },
+      "x-category": "errors",
+      "x-mandatory": false,
+      "x-delivery": "stream",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "page_viewed": {
+      "title": "page_viewed",
+      "description": "Un operador entra en una pantalla del backoffice.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route_template",
+        "section",
+        "referrer_section",
+        "ui_locale"
+      ],
+      "properties": {
+        "route_template": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_\\-/\\[\\]{}]*$",
+          "maxLength": 120,
+          "description": "Ruta plantilla (/candidates/[id])."
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "pipeline",
+            "candidate_detail",
+            "incidents",
+            "incidents_analysis",
+            "inventory_products",
+            "inventory_orders",
+            "inventory_inbound",
+            "inventory_outbound",
+            "account",
+            "auth"
+          ],
+          "description": "Sección funcional."
+        },
+        "referrer_section": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "pipeline",
+            "candidate_detail",
+            "incidents",
+            "incidents_analysis",
+            "inventory_products",
+            "inventory_orders",
+            "inventory_inbound",
+            "inventory_outbound",
+            "account",
+            "auth",
+            null
+          ],
+          "description": "Sección anterior en la misma sesión; null en la primera."
+        },
+        "ui_locale": {
+          "type": "string",
+          "enum": [
+            "es",
+            "en"
+          ],
+          "description": "Idioma de la interfaz."
+        }
+      },
+      "x-category": "navigation",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    },
+    "form_abandoned": {
+      "title": "form_abandoned",
+      "description": "Se abre un formulario, se toca al menos un campo y se cierra sin enviarlo con éxito.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form_id",
+        "fields_touched",
+        "last_field",
+        "seconds_open",
+        "had_validation_error"
+      ],
+      "properties": {
+        "form_id": {
+          "type": "string",
+          "enum": [
+            "candidate_create",
+            "incident_create",
+            "inbound_order",
+            "outbound_order",
+            "profile_update",
+            "change_password"
+          ],
+          "description": "Formulario."
+        },
+        "fields_touched": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Número de campos modificados."
+        },
+        "last_field": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Nombre del último campo tocado (nunca su valor)."
+        },
+        "seconds_open": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Tiempo con el formulario abierto."
+        },
+        "had_validation_error": {
+          "type": "boolean",
+          "description": "Si llegó a ver un error de validación."
+        }
+      },
+      "x-category": "navigation",
+      "x-mandatory": false,
+      "x-delivery": "batch",
+      "x-schema-version": "1.0.0",
+      "x-pii": []
+    }
+  }
+}

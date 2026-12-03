@@ -1,7 +1,7 @@
 # Progress — Estado del desarrollo
 
 > Actualiza este archivo en cada PR: lo hecho, lo que está en curso y los problemas conocidos.
-> Última actualización: 2026-12-02. `main` tiene todo hasta el PR #5; **en curso:** `feature/caching-optimisation` (caché, pendiente de PR).
+> Última actualización: 2026-12-02. `main` tiene todo hasta el PR #6 (caché); **en curso:** `feature/telemetry-plan` (plan de telemetría, pendiente de PR).
 
 ## Hitos completados (todos integrados en `main`)
 
@@ -25,7 +25,8 @@
 | Migración del sitio público | `feature/website-landing` | Landing y formulario en `uis/website` |
 | Auditoría de rendimiento frontend | `feature/frontend-performance-audit` | `AUDIT.md`, `REPORT.md` y `audit/` |
 | Auditoría de serialización del backend | `feature/serialization-audit` (PR #4) | `docs/serialization-audit.md`; los 38 endpoints con `response_model` |
-| Optimización: caché (en curso) | `feature/caching-optimisation` | `CACHING_REPORT.md`, `app/cache.py`, middleware de tiempos, seeder de carga y benchmark |
+| Optimización: caché | `feature/caching-optimisation` (PR #6) | `CACHING_REPORT.md`, `app/cache.py`, middleware de tiempos, seeder de carga y benchmark |
+| Plan de telemetría (en curso) | `feature/telemetry-plan` | `docs/telemetry/telemetry-plan.md` y `event-schemas.json` (26 eventos) |
 
 ## Detalle de los últimos proyectos
 
@@ -34,7 +35,8 @@
 - **Migración del sitio público** (`feature/website-landing`): la landing y el formulario del Hito 1 pasan de `uis/backoffice` a `uis/website` (con Tailwind). El `/` del backoffice redirige a `/tracker`, y los frontends se enlazan entre sí con `NEXT_PUBLIC_WEBSITE_URL` y `NEXT_PUBLIC_BACKOFFICE_URL`. Se corrigió además el build de producción del backoffice, que fallaba porque las páginas de órdenes de inventario usaban `useSearchParams()` sin `<Suspense>`. Es la base de la auditoría de rendimiento frontend.
 - **Auditoría de rendimiento frontend** (`feature/frontend-performance-audit`, sobre `feature/website-landing`): `AUDIT.md`, `REPORT.md` y evidencias en `audit/` (`before/`, `after/`, `steps/`), medidas con `audit/lighthouse/run.mjs` (Lighthouse 12, modo producción, mediana de N ejecuciones). Once correcciones, una por commit: favicon, contrastes, `aria-label`, Custom Hook `useRevealOnScroll`, landing como Server Component, sin Geist Mono, auth sin cascada, `TrackerShell`, componente `NexovaLogo`, `lang="es"` y nombres accesibles en incidencias. Website: A11y 95→100, Best Practices 96→100, Performance móvil de `/application` 89→96. Backoffice: A11y 92→100 (`/incidents`) y 96→100 (`/register`). Medir siempre con el portátil enchufado (con batería la CPU se limita y Lighthouse móvil cae hasta 20 puntos). En `main` (integrada con el PR #4).
 - **Auditoría de serialización del backend** (`feature/serialization-audit`, sobre `feature/frontend-performance-audit`): `docs/serialization-audit.md` con los 38 endpoints (15 ✅, 13 ⚠️ y 10 ❌ al inicio; todos ✅ al final). Todas las rutas declaran `response_model` (None explícito en las 204 y en la descarga CSV). Los cuerpos de entrada heredan de `InputModel` (`extra="forbid"`): un campo desconocido devuelve 400. El registro ya no devuelve el email y acepta `full_name` (antes el nombre se perdía). Las listas usan schemas reducidos (`RecordListItem`, `ProductListItem`, `UserListItem`). Se ocultan `user_uuid`, `user_id` y el id de perfil; las órdenes devuelven `created_by` (nombre). 98 tests en verde, incluido `tests/test_serialization.py`. Mergeado en `main` con el PR #4 (`feat: serialization audit and implementation`).
-- **Optimización: caché** (`feature/caching-optimisation`, desde `main`): `CACHING_REPORT.md`. Backend: middleware de tiempos (`Server-Timing` y log), `scripts/seed_load.py` (solo SQLite: 250 programas, 5.488 pedidos, 2.000 incidencias, 800 candidatos) y `scripts/bench_endpoints.py`. `app/cache.py` (TTL en memoria, bytes JSON, `X-Cache`, `Cache-Control: private, no-store`) en `GET /inventory/products` (145→8 ms), `GET /inventory/orders` (437→13 ms, clave por filtro) y `GET /api/incidents/summary` (19→8 ms). Invalidación por prefijo tras escrituras con éxito (pedidos, productos, incidencias, nombre de perfil, borrado de usuario); la auth corre antes de la caché y el stock de salida se valida siempre contra la BD. Frontend: modales de alta de candidato e incidencia con `next/dynamic` (~5,5 KB fuera del chunk inicial y el formulario ya no re-renderiza la tabla) y `useMemo` en el historial de movimientos (fechas formateadas una vez por carga; contadores por tipo). 110 tests en verde (`tests/test_caching.py`).
+- **Optimización: caché** (`feature/caching-optimisation`, PR #6, mergeado): `CACHING_REPORT.md`. Backend: middleware de tiempos (`Server-Timing` y log), `scripts/seed_load.py` (solo SQLite: 250 programas, 5.488 pedidos, 2.000 incidencias, 800 candidatos) y `scripts/bench_endpoints.py`. `app/cache.py` (TTL en memoria, bytes JSON, `X-Cache`, `Cache-Control: private, no-store`) en `GET /inventory/products` (145→8 ms), `GET /inventory/orders` (437→13 ms, clave por filtro) y `GET /api/incidents/summary` (19→8 ms). Invalidación por prefijo tras escrituras con éxito (pedidos, productos, incidencias, nombre de perfil, borrado de usuario); la auth corre antes de la caché y el stock de salida se valida siempre contra la BD. Frontend: modales de alta de candidato e incidencia con `next/dynamic` (~5,5 KB fuera del chunk inicial y el formulario ya no re-renderiza la tabla) y `useMemo` en el historial de movimientos (fechas formateadas una vez por carga; contadores por tipo). 110 tests en verde (`tests/test_caching.py`).
+- **Plan de telemetría** (`feature/telemetry-plan`, desde `main` con el PR #6): `docs/telemetry/telemetry-plan.md` + `event-schemas.json` (JSON Schema draft-07, validado). 26 eventos: los 5 obligatorios del BRIEFING de telemetría de Nexova (`inbound_order_created`, `outbound_order_created`, `stock_threshold_triggered`, `direct_stock_edit_rejected`, `kit_cost_variance_detected`) y 21 oportunidades en inventario, negocio, autenticación, rendimiento, errores y navegación; 7 stream y 19 batch. Envelope común con `userId` seudonimizado (HMAC con `TELEMETRY_HASH_KEY`) y lista blanca por evento (`additionalProperties: false`). **Prerrequisito para la captura:** el modelo de inventario no tiene `category`, `programme_id`, `min_stock`, `office`, `unit_cost`, `currency`, `supplier_id` ni `recipient_type` (plan §2.1; `models.py` es protegido).
 
 ## Problemas conocidos / deuda técnica
 
@@ -52,6 +54,5 @@
 
 1. Desplegar la contenerización en el VPS y reenviar el proyecto.
 2. Backend development: Supplier Directory (la propuesta de arquitectura y el analizador ya están en `main`).
-3. Architecture optimization: Caching — PR de `feature/caching-optimisation` a `main` y merge tras aprobación.
-4. Application telemetry: plan, captura en el frontend, almacenamiento y reporte.
+3. Application telemetry: PR del plan (`docs: telemetry design plan`); después, captura (migración de §2.1 del plan, `app/telemetry.py`, cabeceras `X-Request-Id`/`X-Session-Id`), almacenamiento y reporte.
 5. Limpieza: decidir si se elimina `uis/talent-pipeline-tracker` y borrar las ramas `feature/*` ya integradas.

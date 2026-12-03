@@ -88,7 +88,7 @@ export function Badge({ children, className = "" }: { children: ReactNode; class
 }
 
 export function Header() {
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user, logout, loading } = useAuth();
   const router = useRouter();
 
   const handleLogout = () => {
@@ -104,7 +104,8 @@ export function Header() {
           <span className="font-semibold tracking-tight">Nexova</span>
         </Link>
         <div className="flex items-center gap-4">
-          {isAuthenticated ? (
+          {/* While the session is checked, show no account links (avoids flashing "Iniciar sesión") */}
+          {loading ? null : isAuthenticated ? (
             <>
               <Link
                 href="/account/profile"

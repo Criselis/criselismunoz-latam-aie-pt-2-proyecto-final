@@ -13,6 +13,7 @@ import {
 import {
   Header, Spinner, SearchIcon, PlusIcon, CloseIcon,
 } from "@/lib/components";
+import { TrackerShell } from "./tracker-shell";
 
 function TrackerContent() {
   const searchParams = useSearchParams();
@@ -511,17 +512,7 @@ function TrackerContent() {
 
 export default function TrackerPage() {
   return (
-    <Suspense fallback={
-      <div className="font-sans text-gray-800 antialiased bg-gray-50 min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <Spinner className="w-8 h-8 text-indigo-600 mx-auto" />
-            <p className="mt-4 text-sm text-gray-500">Cargando...</p>
-          </div>
-        </main>
-      </div>
-    }>
+    <Suspense fallback={<TrackerShell />}>
       <TrackerContent />
     </Suspense>
   );

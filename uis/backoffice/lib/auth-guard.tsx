@@ -9,7 +9,14 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./auth";
 
-export function AuthGuard({ children }: { children: React.ReactNode }) {
+export function AuthGuard({
+  children,
+  fallback,
+}: {
+  children: React.ReactNode;
+  /** Data-free page shell shown (and server-rendered) while the session is checked. */
+  fallback?: React.ReactNode;
+}) {
   const { isAuthenticated, loading } = useAuth();
   const router = useRouter();
 
@@ -19,8 +26,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     }
   }, [loading, isAuthenticated, router]);
 
-  // Show nothing while loading to prevent flash
+  // While the session is checked, show the page shell (or a spinner) — never the page itself
   if (loading) {
+    if (fallback) return <>{fallback}</>;
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center gap-3">
